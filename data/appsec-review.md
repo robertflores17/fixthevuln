@@ -1,9 +1,9 @@
-# AppSec Review — 2026-11-26
+# AppSec Review — 2026-11-28
 
 **Reviewer:** Robert Flores, CISSP  
-**Review Date:** 2026-11-26  
-**CVEs Reviewed:** 10  
-**Source:** CISA KEV (dateAdded: 2026-11-25)
+**Review Date:** 2026-11-28  
+**CVEs Reviewed:** 3  
+**All Approved:** Yes (CISA KEV = confirmed actively exploited)
 
 ---
 
@@ -11,48 +11,56 @@
 
 | Priority | Count | CVEs |
 |----------|-------|------|
-| Critical | 5 | CVE-2026-103406, CVE-2026-133469, CVE-2026-133303, CVE-2026-133323, CVE-2026-133303 |
-| High | 3 | CVE-2025-41450, CVE-2023-25914, CVE-2023-25915 |
-| Medium | 3 | CVE-2026-133324, CVE-2026-133275, CVE-2026-133311 |
+| Critical | 3 | CVE-2026-120705, CVE-2026-129243, CVE-2026-136716 |
+| High | 0 | — |
+| Medium | 0 | — |
 | Low | 0 | — |
 
 ---
 
 ## CVE Summary
 
-| CVE ID | Vendor | Priority | Vulnerability Class |
-|--------|--------|----------|---------------------|
-| CVE-2026-103406 | Hewlett Packard Enterprise (HPE) / Juniper | critical | OS Command Injection (RCE as root) |
-| CVE-2026-133469 | Vates | critical | Authentication Bypass (empty JSON token → admin) |
-| CVE-2026-133303 | Mitel | critical | XML Injection → Arbitrary Command Execution |
-| CVE-2026-133323 | Mitel | critical | OS Command Injection (Unauthenticated RCE) |
-| CVE-2025-41450 | Danfoss | high | Improper Authentication (OT/ICS info disclosure) |
-| CVE-2023-25914 | Danfoss | high | Path Traversal (legacy CVE, OT/ICS exploitation) |
-| CVE-2023-25915 | Danfoss | high | Improper Input Validation (remote command execution) |
-| CVE-2026-133324 | Mitel | medium | Authentication Bypass (conferencing AWV component) |
-| CVE-2026-133275 | Mitel | medium | Unrestricted File Upload (unauthenticated) |
-| CVE-2026-133311 | Mitel | medium | Weak Authentication (sensitive info disclosure) |
+| CVE ID | Vendor | Product | Priority | Vulnerability Class |
+|--------|--------|---------|----------|---------------------|
+| CVE-2026-120705 | OSGeo | GeoServer | critical | XML Injection / SSRF → RCE chain |
+| CVE-2026-129243 | OSGeo | GeoServer | critical | Incorrect Authorization / Auth Bypass → RCE chain |
+| CVE-2026-136716 | Drupal | Core | critical | Improper Exceptional Conditions Check / Site Takeover |
+
+---
+
+## Individual Assessments
+
+**CVE-2026-120705 — OSGeo GeoServer XML Injection**  
+XML injection/SSRF via crafted ID parameter in the WFS 2.0 GetFeatureById stored query allows unauthenticated remote reading of local files or fetching attacker-controlled URLs. Chainable with four sibling GeoServer CVEs (CVE-2026-129244, CVE-2026-129243, CVE-2026-129245, CVE-2026-129242) to achieve full unauthenticated RCE. CISA due date of 2026-11-30 reflects urgency; GeoServer is widely deployed in government GIS infrastructure.
+
+**CVE-2026-129243 — OSGeo GeoServer Incorrect Authorization**  
+Unauthenticated bypass of service-level role checks via a prefixed service parameter, allowing invocation of protected operations without credentials. Serves as the authorization-bypass link in the same five-CVE GeoServer RCE chain. Organizations running GeoServer with remote access exposed should treat this as a P0 emergency patch.
+
+**CVE-2026-136716 — Drupal Core Improper Check for Exceptional Conditions**  
+CVSS 9.8 (v3.1); unauthenticated attacker can fully take over a Drupal site when the site is in an unusual or incomplete installation state (e.g., incomplete migrations, reinstallation workflows). Drupal powers millions of sites including US federal agencies; CWE-754 (Improper Check for Unusual Conditions). CISA BOD 26-04 applies with a 3-day remediation window.
 
 ---
 
 ## Trend Analysis
 
-This batch highlights two converging attack surfaces that defenders should treat as priority patches. First, enterprise unified communications and collaboration platforms remain a persistent target: five of the ten CVEs are in Mitel MiCollab's Audio, Web and Video Conferencing (AWV) component, spanning the full exploit chain from unauthenticated information disclosure through file upload to outright OS command injection. The two critical-severity Mitel entries (CVE-2026-133303 and CVE-2026-133323) together provide an unauthenticated pre-auth RCE pathway, making unpatched MiCollab deployments internet-facing attack surface requiring immediate action. Second, the three legacy Danfoss AK-SM 800A entries (two from 2023, one from 2025) underscore CISA's renewed focus on OT/ICS equipment: CISA adding 2023-era CVEs to the KEV in late 2026 signals active, ongoing exploitation in industrial and retail/HVAC control environments — organizations running this hardware in refrigeration, HVAC, or food retail settings should treat the 3-day due dates seriously even for the 2023 entries.
+This batch is dominated by a coordinated GeoServer vulnerability disclosure cluster — five interdependent CVEs forming a complete unauthenticated RCE kill chain. This pattern of multi-CVE coordinated disclosure targeting open-source geospatial infrastructure is becoming more common as threat actors specifically target government and critical infrastructure GIS systems. The Drupal vulnerability follows the classic "installer exposure" class of flaws that recur across web CMS platforms; it is particularly dangerous in environments where sites are regularly spun up from templates or migrated, leaving transient installer exposure. All three CVEs received same-day CISA KEV inclusion with a 72-hour remediation deadline under BOD 26-04, underscoring their active exploitation status and the operational urgency organizations face.
 
 ---
 
 ## Blog Post Candidates
 
-1. **"The MiCollab AWV Attack Chain: Five CVEs, One Pre-Auth RCE Path"** — Walk through how CVE-2026-133303 (XML injection) and CVE-2026-133323 (OS command injection) combine with the auth bypass and file upload flaws to create a complete unauthenticated compromise chain in Mitel's conferencing stack.
+1. **"Breaking GeoServer: How Five CVEs Chain Into Unauthenticated RCE"** — Deep dive into the CVE-2026-120705 / CVE-2026-129243 attack chain, walking through the XML injection → auth bypass → RCE progression with mitigations for GIS admins.
 
-2. **"Why CISA Is Adding 2023 CVEs to KEV in 2026: The Danfoss ICS Story"** — Explain the lag between CVE assignment and KEV listing for OT/ICS devices, and what it means for critical infrastructure operators running AK-SM 800A controllers in food retail and HVAC environments.
+2. **"Drupal's Installer Problem: Why CVE-2026-136716 Keeps Happening"** — Analysis of CWE-754 recurrence in CMS installers and practical guidance on disabling installer access in production Drupal environments.
 
-3. **"Hypervisor Management Platform Auth Bypass: CVE-2026-133469 in Vates Xen Orchestra"** — Deep dive on the empty JSON object authentication bypass, how it maps to CWE-287/1287, and what it means for organizations running Xen-based virtualization without network segmentation on the management plane.
+3. **"CISA's 72-Hour Clock: What BOD 26-04 Means for Your Patch SLA"** — Practical explainer on the new BOD 26-04 directive and how security teams should operationalize the accelerated patching requirements for internet-exposed assets.
 
 ---
 
 ## Newsletter Snippet
 
-This week's CISA KEV batch is dominated by two vendors — Mitel and Danfoss — with a combined eight entries across collaboration and industrial control systems. The standout is Mitel MiCollab, where five vulnerabilities in a single product's conferencing component (AWV) form a layered attack chain: unauthenticated attackers can bypass authentication, upload arbitrary files, and ultimately execute OS commands without credentials. With CVSS scores ranging from 5.3 to 9.8, the full severity of this cluster is only apparent when the chain is viewed together — any MiCollab deployment exposed to the internet should be patched or taken offline until mitigations are applied.
+**Three Critical CISA KEV Vulnerabilities Published — Patch by November 30**
 
-Also notable this week: CISA added two 2023-era Danfoss AK-SM 800A vulnerabilities (path traversal and remote command execution) with the same 3-day remediation deadline as the newer entries. This signals active, ongoing exploitation in operational technology environments — likely refrigeration and HVAC controllers in food retail and industrial facilities — where patching cycles are notoriously slow. If your organization operates this equipment, treat the legacy CVE dates as irrelevant: the active exploitation is happening now.
+This week's CISA Known Exploited Vulnerabilities catalog added three critical-severity flaws with an unusually tight 72-hour remediation deadline under BOD 26-04. Two affect OSGeo GeoServer (CVE-2026-120705 and CVE-2026-129243) and together form part of a five-CVE chain enabling unauthenticated remote code execution on any exposed GeoServer instance — a serious concern for government agencies and enterprises running GIS infrastructure. The third (CVE-2026-136716, CVSS 9.8) allows unauthenticated full site takeover of Drupal installations left in an incomplete installation state.
+
+If your organization runs GeoServer or Drupal, treat these as P0 emergency patches. Apply vendor mitigations immediately, verify no GeoServer WFS endpoints are publicly exposed without authentication, and audit all Drupal instances to ensure the installer is inaccessible. CISA's BOD 26-04 requires federal agencies to remediate by 2026-11-30 — private sector organizations should use the same deadline as a forcing function for their own patch cycles.
