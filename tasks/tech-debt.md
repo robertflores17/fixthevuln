@@ -1,3 +1,43 @@
+## 2026-11-30 — Weekly Tech-Debt Audit
+
+**Headline:** All-clear pipeline — 18 CVEs published (323 total), KEV fetch fresh, 0 pending, Friday roundup on schedule; no new findings; 6 prior items still open.
+
+**Pipeline pulse:**
+- KEV fetch last checked (`data/pending_review.json` last_checked): 2026-11-29T21:57:39 UTC (~16h ago ✓ — NO P0)
+- CVEs pending review (`total_pending`), waiting since (`last_updated`): 0, 2026-11-28T17:02:22 UTC — pipeline healthy, NO P0
+- Daily CVE trigger last publish (`data/appsec-review.md`): 2026-11-28 (3 CVEs: OSGeo, Drupal — informational; not a stall signal)
+- Friday AI trend roundup last file (`blog/ai-security-roundup-2026-11-27.html`): 2026-11-27 ✓ (ran on schedule Friday Nov 27)
+
+**New this week:**
+- None. No new P0/P1/P2/P3 findings.
+- Notable: 18 CVEs published (OSGeo/Drupal Nov 28 · HPE/Juniper, Vates, Danfoss, Mitel Nov 25 · Optimizely, Idunno, Drupal Nov 24 · Project MONAI, N-able Nov 24); 4 CISA KEV auto-fetches (Nov 24×2, Nov 25, Nov 27); AI IDE tracker updated ×3; sitemap reconciled multiple times (859 entries, +20 from 839); Friday roundup published to blog
+
+**Still open from prior audits:** 6
+1. P1 content — `practice-tests/*.html` (13 pages) — `<p class="pt-timestamp">Last updated: October 23, 2026</p>` still present (**25 weeks open**) — Fix: remove `pt-timestamp` block from `scripts/generate_practice_test_pages.py` template; re-run — Effort: XS
+2. P2 generator — **17 scripts >500 LOC** (unchanged): `generate_sprint_kit.py` 2,181 · `fetch_kev.py` 897 · `etsy_to_pinterest.py` 829 · `aggregate_ai_ide_vulns.py` 771 · `entity_extractor.py` 765 · `generate_linkedin_posts.py` 716 · `publish_editorial.py` 711 · `generate_ai_ide_tracker.py` 697 · `audit_pages.py` 662 · `generate_quiz_pages.py` 627 · `generate_cert_pages.py` 614 · `generate_practice_test_pages.py` 594 · `inject_store_ctas.py` 588 · `generate_roadmaps.py` 544 · `aggregate_ai_security_news.py` 536 · `generate_cve_pages.py` 513 · `generate_cert_blog_posts.py` 503 — Effort: L
+3. P2 worker growth — `store/cloudflare-worker.js` — 1,798 LOC (unchanged — 0 commits this week; webhook HMAC-SHA256 token signing confirmed ✓; PRICING cents↔dollars match confirmed ✓) — Effort: M
+4. P3 hygiene — `scripts/` (2 instances) — Bare `except Exception:` without logging: `create_hero.py:51`, `generate_linkedin_posts.py:72` — Add `logging.exception()` before each — Effort: XS
+5. P3 hygiene — repo root — No `CLAUDE.md`; editorial rules (evergreen-page timestamp ban, cache-bust policy, pipeline health thresholds) uncodified in-repo — Effort: XS
+6. P3 SEO (open 3 weeks) — `404.html`, `analytics.html` — both missing `og:title` / Twitter Card meta tags — Add standard OG/Twitter tags to both utility pages — Effort: XS
+
+**Resolved since last audit:** None
+
+**Metrics tracked:**
+- Total generated pages (cve-*, cert-*, comparisons/*, roadmaps/*): 499 (323 CVE +18 · 66 cert · 43 comparisons · 67 roadmaps)
+- AI vuln pages (`ai-vulnerabilities/`): 28 (unchanged)
+- Blog pages: 151 (+1 from 150)
+- Sitemap entries: 859 (+20 from 839)
+- Evergreen pages with timestamps (should be 0): 13 practice-tests (P1 open ×25wk)
+- Pages missing from llms.txt: 0 ✓ (reconcile ran multiple times this week)
+- Cache-bust drift count: 0 (no key CSS/JS files modified this week)
+- Scripts >500 LOC: 17 (unchanged)
+- Store worker LOC: 1,798 (unchanged — 0 commits this week)
+- Python scripts with bare `except Exception:` without logging: 2 instances (unchanged)
+- D1 migrations: 2 (unchanged — 0001_error_log, 0002_quiz_feedback)
+- Comparisons last updated: November 24, 2026 (6 days ✓); Roadmaps: September 29, 2026 (62 days ✓ within 90-day threshold)
+
+---
+
 ## 2026-11-23 — Weekly Tech-Debt Audit
 
 **Headline:** All-clear week — KEV fetch fresh (Nov 22, ~18h ago), 0 CVEs pending, 9 CVEs published (305 total), 4 CISA fetches this week; pipeline fully healthy; no new P0/P1/P2/P3 findings.
