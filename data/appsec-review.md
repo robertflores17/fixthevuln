@@ -1,51 +1,54 @@
-# AppSec Review — 2026-12-01
+# AppSec Review — 2026-12-05
 
 **Reviewer:** Robert Flores, CISSP  
-**Pipeline Run:** 2026-12-01  
-**CVEs Reviewed:** 2  
-**Total Database:** 324 vulnerabilities (315 active, 9 archived)
+**CVEs Reviewed:** 4  
+**Review Date:** 2026-12-05  
+**CISA KEV Batch:** 2026-12-03 / 2026-12-04
 
 ---
 
 ## Severity Breakdown
 
-| Priority | Count |
-|----------|-------|
-| Critical | 1     |
-| High     | 0     |
-| Medium   | 1     |
-| Low      | 0     |
-| **Total**| **2** |
+| Priority  | Count | CVEs |
+|-----------|-------|------|
+| Critical  | 2     | CVE-2026-139934, CVE-2026-80325 |
+| High      | 2     | CVE-2026-80326, CVE-2026-87887 |
+| Medium    | 0     | — |
+| Low       | 0     | — |
 
 ---
 
 ## CVE Summary
 
-| CVE ID | Vendor | Product | Priority | Vuln Class |
-|--------|--------|---------|----------|------------|
-| CVE-2026-125160 | TYPO3 | TYPO3 CMS | Medium | Information Disclosure (CWE-209) + XSS |
-| CVE-2026-61500 | Rejetto | HTTP File Server (HFS) | Critical | Weak PRNG → Auth Bypass → RCE (CWE-338) |
+| CVE ID            | Vendor           | Priority | Vulnerability Class                        |
+|-------------------|------------------|----------|--------------------------------------------|
+| CVE-2026-139934   | Microsoft        | critical | Incorrect Authorization (Unauth Admin RCE) |
+| CVE-2026-80325    | Ping Identity    | critical | Incorrect Permission Assignment (Auth RCE) |
+| CVE-2026-80326    | Ping Identity    | high     | Improper Preservation of Permissions (PE)  |
+| CVE-2026-87887    | Acronis          | high     | Incorrect Authorization (Info Disclosure)  |
 
 ---
 
 ## Trend Analysis
 
-This batch highlights a continuing CISA pattern of adding high-impact open-source and niche server software to the KEV catalog. CVE-2026-61500 against Rejetto HFS is the standout — a full unauthenticated RCE chain driven by a predictable PRNG in session cookie signing, achieving CVSS 9.8. Rejetto HFS has historically attracted opportunistic threat actors due to its prevalence in SMB and self-hosted environments, and the 3-day remediation window (due 2026-12-03) signals CISA's assessment of active, high-tempo exploitation already underway. CVE-2026-125160 in TYPO3 CMS is comparatively lower severity at CVSS 6.3, but its information-disclosure-to-XSS pivot path under misconfigured installations means organizations using TYPO3's file upload features should treat it as exploitable rather than theoretical, especially in content-heavy enterprise CMS deployments.
+This batch is dominated by authorization and permission control failures across cloud-adjacent and identity-critical infrastructure — a pattern increasingly targeted in 2026. Microsoft Azure APIM (CVE-2026-139934, CVSS 9.8) is the most dangerous entry: an unauthenticated attacker can reach administrative secrets-management endpoints on APIM Classic instances, effectively handing attackers API keys and credentials for downstream services. The two Ping Identity PingIDM entries (CVE-2026-80325 and CVE-2026-80326) are particularly noteworthy because they affect the same product and are confirmed exploited together — CVE-2026-80325 provides authenticated RCE via policy script injection (CVSS 9.9), while CVE-2026-80326 enables a lower-privileged user to escalate first through managed object copying before triggering script execution. Organizations using PingIDM should treat these as a combined attack chain requiring immediate patch and credential rotation.
+
+Acronis Backup's CVE-2026-87887 (CVSS 7.5) rounds out the batch with an information disclosure flaw in the cPanel/WHM and Plesk plugins — hosting environments where backup credentials could expose thousands of downstream sites. CISA's BOD 26-04 three-day remediation deadline on two of the four entries (due 2026-12-07) underscores the urgency; defenders should prioritize APIM and PingIDM patching above Acronis given the broader blast radius of unauth access and identity platform compromise.
 
 ---
 
 ## Blog Post Candidates
 
-1. **"Rejetto HFS Is Back on CISA's Radar: Why Weak PRNGs Lead to Full RCE"** — Deep-dive into the CWE-338 chain: how predictable PRNG values in login responses allow session cookie key recovery, cookie forgery, and code execution via `server_code`. Practical detection and mitigations for self-hosted HFS deployments.
+1. **"Azure APIM Classic: Why Unauthenticated Admin Access Is a Cloud Security Crisis"** — Deep-dive into how CVE-2026-139934 bypasses Azure's control plane, the secrets rotation requirements, and what it means for organizations relying on API Management as a security boundary.
 
-2. **"TYPO3 CMS Error Messages Are Leaking — And That's a Bigger Deal Than It Looks"** — Explains the CWE-209 class, how upload path disclosure enables attacker-controlled XSS, and why CMS information leakage vulnerabilities consistently make the KEV list under the right conditions.
+2. **"PingIDM Attack Chain: From Low-Priv User to Server RCE"** — Technical walkthrough of how CVE-2026-80326 (privilege escalation) chains into CVE-2026-80325 (script injection/RCE), with detection guidance and remediation steps for Identity Platform administrators.
 
-3. **"3-Day Patch Windows: What CISA's Expedited Due Dates Tell You About Threat Actor Tempo"** — Analysis of the growing trend of sub-7-day remediation requirements in KEV, what it signals about active exploitation campaigns, and how defenders should operationalize emergency patch SLAs.
+3. **"Hosting Provider Risk: When Your Backup Plugin Is a Backdoor"** — Analysis of CVE-2026-87887 in Acronis Backup for cPanel/Plesk and the downstream exposure for managed hosting providers and their customers.
 
 ---
 
 ## Newsletter Snippet
 
-**This week in CISA KEV:** Two new vulnerabilities hit the catalog on November 30th, with one demanding immediate attention. CVE-2026-61500 in Rejetto HTTP File Server (HFS) is a full unauthenticated remote code execution chain: a weak PRNG (CWE-338) lets attackers recover the session-cookie signing key from predictable login-response values, forge administrator cookies, and execute arbitrary code — all without credentials. CVSS 9.8, remediation due December 3rd. If you're running any version of Rejetto HFS prior to 3.2.1, patch now. The second entry, CVE-2026-125160 in TYPO3 CMS (CVSS 6.3), exposes upload storage paths and file URLs through verbose error messages (CWE-209), creating an XSS pivot path in affected configurations.
+**This week's CISA KEV additions include two critical identity and cloud infrastructure vulnerabilities demanding immediate attention.** Microsoft Azure API Management Classic (CVE-2026-139934, CVSS 9.8) contains an unauthenticated authorization bypass allowing attackers to perform administrative operations and exfiltrate secrets — CISA's BOD 26-04 gives federal agencies until December 7 to remediate, and all organizations should treat this timeline as a hard deadline. Ping Identity PingIDM received two additions (CVE-2026-80325, CVSS 9.9; CVE-2026-80326, CVSS 8.8) that form a chained attack path: a low-privileged user can first bypass field-level access controls, then escalate to arbitrary server-side script execution — a devastating combination in any identity management platform.
 
-For defenders: prioritize CVE-2026-61500 as an emergency patch — the 3-day window is CISA's signal that exploitation is already active and moving fast. For CVE-2026-125160, audit your TYPO3 error-reporting configuration and restrict upload path visibility. Both vulnerabilities are covered in full on [FixTheVuln](https://fixthevuln.com), with vendor advisories, threat-intelligence links, and remediation guidance.
+**Rounding out the batch, Acronis Backup's CVE-2026-87887 (CVSS 7.5) affects the cPanel/WHM and Plesk plugins with an information disclosure vulnerability that poses outsized risk in hosting environments.** Organizations using these products should apply vendor patches immediately, rotate all credentials and secrets that may have been accessible, and review logs for indicators of exploitation. The concentration of authorization failures across Microsoft, Ping Identity, and Acronis in a single batch signals a broader trend: attackers are actively targeting access-control weaknesses in the administrative surfaces of widely-deployed enterprise platforms. Full technical analysis for each CVE is available at fixthevuln.com.
