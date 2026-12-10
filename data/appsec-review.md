@@ -1,54 +1,54 @@
-# AppSec Review — 2026-12-08
+# AppSec Review — 2026-12-10
 
-**Reviewer:** Robert Flores, CISSP (automated pipeline)  
-**CVEs Reviewed:** 1  
-**Pipeline Run:** 2026-12-08
+**Reviewer:** Robert Flores, CISSP  
+**Run Date:** 2026-12-10  
+**CVEs Reviewed:** 6  
+**All Approved:** Yes (CISA KEV = confirmed actively exploited)
 
 ---
 
 ## Severity Breakdown
 
-| Priority | Count |
-|----------|-------|
-| Critical | 1     |
-| High     | 0     |
-| Medium   | 0     |
-| Low      | 0     |
+| Priority  | Count | CVEs |
+|-----------|-------|------|
+| Critical  | 2     | CVE-2026-142748, CVE-2026-145717 |
+| High      | 2     | CVE-2026-52910, CVE-2026-131530 |
+| Medium    | 2     | CVE-2026-23871, CVE-2026-144435 |
+| Low       | 0     | — |
 
 ---
 
 ## CVE Summary
 
-| CVE ID | Vendor | Product | Priority | Vulnerability Class |
-|--------|--------|---------|----------|---------------------|
-| CVE-2026-145693 | Microsoft | Exchange Server | critical | XSS / Improper Input Neutralization (CWE-79) |
-
----
-
-## Analysis
-
-### CVE-2026-145693 — Microsoft Exchange Server OWA XSS (CVSS 9.3)
-
-Unauthenticated stored/reflected XSS in Outlook on the Web (OWA). An attacker crafts a malicious email; when a victim opens it in OWA, attacker-controlled JavaScript executes in the victim's authenticated browser session. This grants the attacker full read/send access to the mailbox without any user interaction beyond opening the email. CISA added this under BOD 26-04 with a 3-day remediation window (due 2026-12-10), indicating confirmed active exploitation in the wild.
+| CVE ID | Vendor | Priority | Vulnerability Class |
+|--------|--------|----------|---------------------|
+| CVE-2026-23871 | Meta Platforms (WhatsApp) | medium | SSRF / IP Disclosure (CWE-918) |
+| CVE-2026-52910 | Linux (Kernel) | high | Use-After-Free / LPE (CWE-416, CWE-362) |
+| CVE-2026-142748 | Microsoft (.NET Framework) | critical | Code Injection / Unauthenticated RCE (CWE-94) |
+| CVE-2026-145717 | F5 (BIG-IP APM) | critical | Eval Injection / Unauthenticated RCE (CWE-95) |
+| CVE-2026-144435 | F5 (AI Guardrails) | medium | SSRF / Internal Network Access (CWE-918) |
+| CVE-2026-131530 | Cisco (Secure Email Gateway) | high | Eval Injection / Unauthenticated RCE (CWE-95) |
 
 ---
 
 ## Trend Analysis
 
-This month's addition continues a persistent pattern in CISA's KEV catalog: high-impact XSS vulnerabilities in widely-deployed enterprise communication platforms (Exchange, Outlook, OWA) remain actively exploited long after patches are available. The unauthenticated delivery vector — sending a malicious email — requires no prior foothold, making these vulnerabilities especially attractive for Business Email Compromise (BEC) operators and nation-state actors targeting enterprise mailboxes. The 3-day remediation deadline (BOD 26-04) reflects CISA's elevated concern about exploitation velocity. Organizations running on-premises Exchange Server should treat this as an emergency patch, not a routine update cycle item.
+This batch is dominated by **eval injection and code injection in internet-facing infrastructure**, with two critical unauthenticated RCEs affecting Microsoft .NET Framework and F5 BIG-IP APM — both perimeter-exposed components in enterprise networks. The Linux Kernel BPF use-after-free continues a pattern of kernel-level local privilege escalation entries that often trail threat actor toolchains used post-initial-access, suggesting active campaigns where kernel exploits are chained after initial footholds. Notably, both F5 and Cisco entries in this batch affect security infrastructure itself (email gateways, network access controllers, AI guardrails), which represents an adversarial trend of targeting the defensive stack rather than workloads directly — a tactic that maximizes dwell time and complicates forensic triage.
 
 ---
 
 ## Blog Post Candidates
 
-1. **"Why Exchange XSS is Worse Than You Think: The BEC Escalation Chain"** — Walk through how an unauthenticated XSS in OWA translates into full mailbox takeover, MFA bypass, and lateral phishing within an organization.
-2. **"BOD 26-04 and the 3-Day Patch Window: What Federal Agencies Must Do Right Now"** — Practical breakdown of CISA's BOD 26-04 implementation guidance for Exchange Server CVE-2026-145693.
-3. **"Exchange Server On-Prem vs. Exchange Online: Who's Affected and What's the Fix?"** — Clarify the exposure surface for hybrid and on-premises deployments versus cloud-managed tenants.
+1. **"When Your Security Stack Becomes the Attack Surface"** — The F5 BIG-IP APM and Cisco Secure Email Gateway entries both represent unauthenticated RCE on devices that sit in-line with enterprise traffic. A deep-dive on how threat actors increasingly target network security appliances to bypass detection.
+
+2. **"BPF and the Kernel Attack Surface: Why Linux UAF Bugs Keep Showing Up in KEV"** — CVE-2026-52910 continues a trend of BPF subsystem vulnerabilities being weaponized for privilege escalation. Covers the BPF reuseport race condition and what defenders should watch for in container/cloud Linux environments.
+
+3. **"Understanding Eval Injection Beyond the OWASP Top 10"** — Both CVE-2026-145717 and CVE-2026-131530 are CWE-95 (eval injection) on enterprise appliances. A practitioner piece explaining why eval injection in vendor appliances is harder to patch than in web apps, and what detection looks like.
 
 ---
 
 ## Newsletter Snippet
 
-**This week's CISA KEV addition is a critical Microsoft Exchange Server vulnerability (CVE-2026-145693, CVSS 9.3) that lets an unauthenticated attacker execute JavaScript in a victim's OWA session simply by sending them an email.** No credentials, no phishing link to click — just receiving and viewing a crafted message is enough. CISA has set a remediation deadline of December 10, 2026 under BOD 26-04, signaling confirmed active exploitation. If your organization runs on-premises Exchange Server, this is an emergency patch, not a "schedule it for next cycle" item.
+**This week's CISA KEV additions include two critical unauthenticated remote code execution vulnerabilities** that security teams should prioritize immediately: Microsoft .NET Framework (CVE-2026-142748, CVSS 9.8) exposes ASP.NET dynamic compilation to unauthenticated HTTP-based code injection, and F5 BIG-IP APM (CVE-2026-145717, CVSS 9.8) allows attackers to execute arbitrary code in the Traffic Management Microkernel via eval injection when VDI profiles are configured. Both have confirmed active exploitation — patch or mitigate before the BOD 26-04 deadline of December 12.
 
-The broader story here is that email platforms remain one of the most reliable initial access vectors for sophisticated threat actors. An XSS in OWA isn't just a nuisance — it's a bridge from "attacker with no access" to "attacker who can read your CFO's inbox and send mail as them." Combined with the prevalence of Exchange in government and critical infrastructure, it's exactly the type of vulnerability CISA prioritizes. Patch now, verify mitigations, and use the CISA forensics triage guidance to check whether you've already been hit.
+Also worth noting: Cisco Secure Email Gateway (CVE-2026-131530) enables unauthenticated root-level OS execution via crafted SMTP headers — a high-severity entry whose CVSS score (6.5) understates the real-world impact on perimeter email infrastructure. The Linux Kernel BPF use-after-free (CVE-2026-52910) and two SSRF findings round out the batch. As always, all six are confirmed exploited in the wild — treat KEV addition as your patch trigger.
