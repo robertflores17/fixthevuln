@@ -1,28 +1,25 @@
-# Daily KEV Review — 2026-12-10
+# Daily KEV Review — 2026-12-11
 
-**New CVEs:** 6 | **Critical:** 2 | **High:** 1 | **Medium:** 2 | **Low:** 1 | **Ransomware-linked:** 0
+**New CVEs:** 4 | **Critical:** 2 | **High:** 2 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
 
 ## Severity Breakdown
 
 | CVE | Vendor | Product | CVSS | Ransomware | Due Date |
 |-----|--------|---------|------|------------|----------|
-| CVE-2026-142748 | Microsoft | .NET Framework | 9.8 | Unknown | 2026-12-12 |
-| CVE-2026-145717 | F5 | BIG-IP APM | 9.8 | Unknown | 2026-12-12 |
-| CVE-2026-52910 | Linux | Kernel | 7.8 | Unknown | 2026-12-12 |
-| CVE-2026-144435 | F5 | AI Guardrails and Red Team | 6.5 | Unknown | 2026-12-23 |
-| CVE-2026-131530 | Cisco | Secure Email Gateway | 6.5 | Unknown | 2026-12-12 |
-| CVE-2026-23871 | Meta Platforms | WhatsApp | 3.5 | Unknown | 2026-12-23 |
+| CVE-2026-147577 | Fortinet | FortiAnalyzer and FortiManager | 9.8 | Unknown | 2026-12-13 |
+| CVE-2026-136858 | JetBrains | TeamCity | 9.1 | Unknown | 2026-12-13 |
+| CVE-2026-105519 | Microsoft | Windows | 8.1 | Unknown | 2026-12-13 |
+| CVE-2026-0342 | Palo Alto Networks | PAN-OS | 7.5 | Unknown | 2026-12-24 |
 
 ## Deadline Alert
-- **Nearest due date:** 2026-12-12 (4 CVEs)
+- **Nearest due date:** 2026-12-13 (3 CVEs)
 - **Overdue:** None
 
 ## Vendor Summary
-- F5: 2 CVEs
-- Meta Platforms: 1 CVE
-- Linux: 1 CVE
+- JetBrains: 1 CVE
+- Fortinet: 1 CVE
+- Palo Alto Networks: 1 CVE
 - Microsoft: 1 CVE
-- Cisco: 1 CVE
 
 ## Quick Review
 1. Open `data/REVIEW.md` for detailed per-CVE analysis with expert links
