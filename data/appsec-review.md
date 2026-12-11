@@ -1,20 +1,20 @@
-# AppSec Review — 2026-12-10
+# AppSec Review — 2026-12-11
 
 **Reviewer:** Robert Flores, CISSP  
-**Run Date:** 2026-12-10  
-**CVEs Reviewed:** 6  
-**All Approved:** Yes (CISA KEV = confirmed actively exploited)
+**Review Date:** 2026-12-11  
+**CVEs Reviewed:** 4  
+**Pipeline Run:** Automated scheduled review
 
 ---
 
 ## Severity Breakdown
 
-| Priority  | Count | CVEs |
-|-----------|-------|------|
-| Critical  | 2     | CVE-2026-142748, CVE-2026-145717 |
-| High      | 2     | CVE-2026-52910, CVE-2026-131530 |
-| Medium    | 2     | CVE-2026-23871, CVE-2026-144435 |
-| Low       | 0     | — |
+| Priority | Count | CVEs |
+|----------|-------|------|
+| Critical | 2     | CVE-2026-136858, CVE-2026-147577 |
+| High     | 2     | CVE-2026-0342, CVE-2026-105519 |
+| Medium   | 0     | — |
+| Low      | 0     | — |
 
 ---
 
@@ -22,33 +22,33 @@
 
 | CVE ID | Vendor | Priority | Vulnerability Class |
 |--------|--------|----------|---------------------|
-| CVE-2026-23871 | Meta Platforms (WhatsApp) | medium | SSRF / IP Disclosure (CWE-918) |
-| CVE-2026-52910 | Linux (Kernel) | high | Use-After-Free / LPE (CWE-416, CWE-362) |
-| CVE-2026-142748 | Microsoft (.NET Framework) | critical | Code Injection / Unauthenticated RCE (CWE-94) |
-| CVE-2026-145717 | F5 (BIG-IP APM) | critical | Eval Injection / Unauthenticated RCE (CWE-95) |
-| CVE-2026-144435 | F5 (AI Guardrails) | medium | SSRF / Internal Network Access (CWE-918) |
-| CVE-2026-131530 | Cisco (Secure Email Gateway) | high | Eval Injection / Unauthenticated RCE (CWE-95) |
+| CVE-2026-136858 | JetBrains | critical | Authorization Bypass (CWE-639) |
+| CVE-2026-147577 | Fortinet | critical | Improper Authentication (CWE-287) |
+| CVE-2026-0342 | Palo Alto Networks | high | Improper Crypto Signature Verification (CWE-347) |
+| CVE-2026-105519 | Microsoft | high | Path Equivalence / RCE via IIS (CWE-41) |
 
 ---
 
 ## Trend Analysis
 
-This batch is dominated by **eval injection and code injection in internet-facing infrastructure**, with two critical unauthenticated RCEs affecting Microsoft .NET Framework and F5 BIG-IP APM — both perimeter-exposed components in enterprise networks. The Linux Kernel BPF use-after-free continues a pattern of kernel-level local privilege escalation entries that often trail threat actor toolchains used post-initial-access, suggesting active campaigns where kernel exploits are chained after initial footholds. Notably, both F5 and Cisco entries in this batch affect security infrastructure itself (email gateways, network access controllers, AI guardrails), which represents an adversarial trend of targeting the defensive stack rather than workloads directly — a tactic that maximizes dwell time and complicates forensic triage.
+This batch is dominated by authentication and authorization failures targeting critical enterprise infrastructure — CI/CD pipelines (JetBrains TeamCity), network security management platforms (Fortinet FortiAnalyzer/FortiManager), next-gen firewalls (Palo Alto PAN-OS), and Microsoft IIS web servers. The two critical entries (CVSS 9.1 and 9.8) are both unauthenticated, requiring zero credentials to exploit, which is consistent with the broader trend of threat actors targeting security tooling and DevOps infrastructure as high-value lateral movement vectors. The Fortinet and Palo Alto entries continue a pattern seen throughout 2026 of network security vendors themselves becoming primary attack targets — ironic but strategically significant, since compromising a FortiManager or PAN-OS firewall often grants adversaries visibility into an entire network's topology and traffic.
 
 ---
 
 ## Blog Post Candidates
 
-1. **"When Your Security Stack Becomes the Attack Surface"** — The F5 BIG-IP APM and Cisco Secure Email Gateway entries both represent unauthenticated RCE on devices that sit in-line with enterprise traffic. A deep-dive on how threat actors increasingly target network security appliances to bypass detection.
+1. **"When Your CI/CD Becomes Command & Control: JetBrains TeamCity Build-Agent Hijacking (CVE-2026-136858)"** — Walk through the attack chain from unauthenticated agent impersonation to secrets exfiltration, with detection guidance for SOC teams.
 
-2. **"BPF and the Kernel Attack Surface: Why Linux UAF Bugs Keep Showing Up in KEV"** — CVE-2026-52910 continues a trend of BPF subsystem vulnerabilities being weaponized for privilege escalation. Covers the BPF reuseport race condition and what defenders should watch for in container/cloud Linux environments.
+2. **"Zero Trust Your Firewall Management: Why FortiManager Auth Bypass (CVE-2026-147577) Proves Security Tools Aren't Immune"** — Explore how attackers pivoting through security management consoles bypass perimeter defenses entirely.
 
-3. **"Understanding Eval Injection Beyond the OWASP Top 10"** — Both CVE-2026-145717 and CVE-2026-131530 are CWE-95 (eval injection) on enterprise appliances. A practitioner piece explaining why eval injection in vendor appliances is harder to patch than in web apps, and what detection looks like.
+3. **"Path Traversal to RCE in IIS: Breaking Down CVE-2026-105519 and Why ASP.NET Config Assumptions Are Dangerous"** — Technical deep-dive on CWE-41 path equivalence exploitation for developers and application security engineers.
 
 ---
 
 ## Newsletter Snippet
 
-**This week's CISA KEV additions include two critical unauthenticated remote code execution vulnerabilities** that security teams should prioritize immediately: Microsoft .NET Framework (CVE-2026-142748, CVSS 9.8) exposes ASP.NET dynamic compilation to unauthenticated HTTP-based code injection, and F5 BIG-IP APM (CVE-2026-145717, CVSS 9.8) allows attackers to execute arbitrary code in the Traffic Management Microkernel via eval injection when VDI profiles are configured. Both have confirmed active exploitation — patch or mitigate before the BOD 26-04 deadline of December 12.
+**Dec 11 KEV Batch: 4 New Exploited Vulnerabilities — Two Critical, Zero Excuses**
 
-Also worth noting: Cisco Secure Email Gateway (CVE-2026-131530) enables unauthenticated root-level OS execution via crafted SMTP headers — a high-severity entry whose CVSS score (6.5) understates the real-world impact on perimeter email infrastructure. The Linux Kernel BPF use-after-free (CVE-2026-52910) and two SSRF findings round out the batch. As always, all six are confirmed exploited in the wild — treat KEV addition as your patch trigger.
+CISA added four actively exploited vulnerabilities to the Known Exploited Vulnerabilities catalog this week, with two rated critical (CVSS 9.1–9.8). The standouts are a JetBrains TeamCity build-agent authorization bypass (CVE-2026-136858) allowing unauthenticated CI/CD pipeline takeover, and a Fortinet FortiAnalyzer/FortiManager authentication flaw (CVE-2026-147577, CVSS 9.8) enabling unauthenticated admin command execution on network management appliances. Federal agencies under BOD 26-04 must patch within 3 days; private sector organizations should treat the same timeline as a hard target.
+
+Rounding out the batch are a Palo Alto PAN-OS SAML signature verification flaw (CVE-2026-0342) enabling DoS and SSRF, and a Microsoft IIS path equivalence vulnerability (CVE-2026-105519) leading to unauthenticated remote code execution on ASP.NET-configured endpoints. The concentration of flaws in security infrastructure — firewalls, CI/CD, IIS — reflects an adversary playbook increasingly focused on owning the tools defenders use. Prioritize patching these before year-end freeze windows lock in your exposure.
