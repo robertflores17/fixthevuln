@@ -1,25 +1,19 @@
-# Daily KEV Review — 2026-12-11
+# Daily KEV Review — 2026-12-12
 
-**New CVEs:** 4 | **Critical:** 2 | **High:** 2 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
+**New CVEs:** 1 | **Critical:** 1 | **High:** 0 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
 
 ## Severity Breakdown
 
 | CVE | Vendor | Product | CVSS | Ransomware | Due Date |
 |-----|--------|---------|------|------------|----------|
-| CVE-2026-147577 | Fortinet | FortiAnalyzer and FortiManager | 9.8 | Unknown | 2026-12-13 |
-| CVE-2026-136858 | JetBrains | TeamCity | 9.1 | Unknown | 2026-12-13 |
-| CVE-2026-105519 | Microsoft | Windows | 8.1 | Unknown | 2026-12-13 |
-| CVE-2026-0342 | Palo Alto Networks | PAN-OS | 7.5 | Unknown | 2026-12-24 |
+| CVE-2026-140097 | Vite | Vite | 9.1 | Unknown | 2026-12-14 |
 
 ## Deadline Alert
-- **Nearest due date:** 2026-12-13 (3 CVEs)
+- **Nearest due date:** 2026-12-14 (1 CVE)
 - **Overdue:** None
 
 ## Vendor Summary
-- JetBrains: 1 CVE
-- Fortinet: 1 CVE
-- Palo Alto Networks: 1 CVE
-- Microsoft: 1 CVE
+- Vite: 1 CVE
 
 ## Quick Review
 1. Open `data/REVIEW.md` for detailed per-CVE analysis with expert links
