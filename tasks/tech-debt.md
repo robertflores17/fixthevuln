@@ -1,3 +1,43 @@
+## 2026-12-14 — Weekly Tech-Debt Audit
+
+**Headline:** 1 new P1 — AI vuln intel `framework_ghsa` publish path is a dead end (19 new GHSA advisories routed to `needs_human_review` Dec 12; 63 total entries blocked; false "published" statuses on live HTML); pipeline otherwise healthy, +12 CVEs this week (341 total).
+
+**Pipeline pulse:**
+- KEV fetch last checked (`data/pending_review.json` last_checked): 2026-12-14T05:21:43 UTC (~8.8h ago ✓ — NO P0)
+- CVEs pending review (`total_pending`), waiting since (`last_updated`): 0, 2026-12-12T17:01:34 UTC — pipeline healthy, NO P0
+- Daily CVE trigger last publish (`data/appsec-review.md`): 2026-12-12 (1 CVE: Vite — informational; not a stall signal)
+- Friday AI trend roundup last file (`drafts/ai-security-roundup-2026-12-12.md.published`): 2026-12-12 ✓ (ran over weekend, current)
+
+**New this week:**
+- P1 AI vuln intel — `scripts/publish_editorial.py` + `data/ai-vuln-intel.json` — `framework_ghsa` publish path is a dead end: `publish_editorial.py` silently skips any draft whose slug is already published (never re-renders) or has no frontmatter; 19 new vllm-project/vllm GHSA advisories routed to `needs_human_review` on Dec 12 (commit `60de80c`); **63 total entries stuck in `needs_human_review`** (48 published, 77 archived, 63 blocked); earlier `framework_ghsa` entries show false "published" status — their live HTML has no Framework Advisories section. Separate blocker: `atlas_technique_change` path (29 of the 63) blocked because MITRE ATLAS isn't registered in `generate_ai_vuln_pages.py`'s FRAMEWORKS dict. Issue #132 open (since ≈Nov 14). — Fix: (1) Fix `publish_editorial.py` to append to existing published content rather than skip on slug collision; (2) add MITRE ATLAS hub page or strip atlas entries; (3) audit and republish all false-published entries — Effort: M
+
+**Still open from prior audits:** 6
+1. P1 content — `practice-tests/*.html` (13 pages) — `<p class="pt-timestamp">Last updated: October 23, 2026</p>` (some pages updated to Nov 1) still present (**27 weeks open**) — Fix: remove `pt-timestamp` block from `scripts/generate_practice_test_pages.py` template; re-run — Effort: XS
+2. P2 generator — **17 scripts >500 LOC** (unchanged): `generate_sprint_kit.py` 2,181 · `fetch_kev.py` 897 · `etsy_to_pinterest.py` 829 · `aggregate_ai_ide_vulns.py` 771 · `entity_extractor.py` 765 · `generate_linkedin_posts.py` 716 · `publish_editorial.py` 711 · `generate_ai_ide_tracker.py` 697 · `audit_pages.py` 662 · `generate_quiz_pages.py` 627 · `generate_cert_pages.py` 614 · `generate_practice_test_pages.py` 594 · `inject_store_ctas.py` 588 · `generate_roadmaps.py` 544 · `aggregate_ai_security_news.py` 536 · `generate_cve_pages.py` 513 · `generate_cert_blog_posts.py` 503 — Effort: L
+3. P2 worker growth — `store/cloudflare-worker.js` — 1,798 LOC (unchanged — 0 commits this week; webhook HMAC-SHA256 `verifyStripeSignature` confirmed ✓; PRICING 999/2499 cents ↔ $9.99/$24.99 frontend ✓) — Effort: M
+4. P3 hygiene — `scripts/` (2 instances) — Bare `except Exception:` without logging: `create_hero.py:51`, `generate_linkedin_posts.py:72` — Add `logging.exception()` before each — Effort: XS
+5. P3 hygiene — repo root — No `CLAUDE.md`; editorial rules (evergreen-page timestamp ban, cache-bust policy, pipeline health thresholds) uncodified in-repo — Effort: XS
+6. P3 SEO (open 5 weeks since Nov 9) — `404.html`, `analytics.html` — both missing `og:title` / Twitter Card meta tags — Add standard OG/Twitter tags to both utility pages — Effort: XS
+
+**Resolved since last audit:** None
+
+**Metrics tracked:**
+- Total generated pages (cve-*, cert-*, comparisons/*, roadmaps/*): 517 (341 CVE +12 · 66 cert · 43 comparisons · 67 roadmaps)
+- AI vuln pages (`ai-vulnerabilities/`): 28 (unchanged)
+- Blog pages: 156 (+3 from 153)
+- Sitemap entries: 881 (+15 from 866)
+- Evergreen pages with timestamps (should be 0): 13 practice-tests (P1 open ×27wk)
+- Pages missing from llms.txt: 0 ✓ (reconcile ran multiple times this week)
+- Cache-bust drift count: 0 (no key CSS/JS files modified this week; `certificate-decoder.html` and `password-policy.html` content-only edits; CSS version at v=13 ✓)
+- Scripts >500 LOC: 17 (unchanged)
+- Store worker LOC: 1,798 (unchanged — 0 commits this week)
+- Python scripts with bare `except Exception:` without logging: 2 instances (unchanged)
+- D1 migrations: 2 (unchanged — 0001_error_log, 0002_quiz_feedback)
+- Comparisons last updated: December 9, 2026 (5 days ✓); Roadmaps: September 29, 2026 (76 days ✓ within 90-day threshold); Certs: September 29, 2026 (76 days ✓ within 90-day threshold)
+- AI vuln intel `needs_human_review` backlog: 63 entries (P1 new this week — issue #132)
+
+---
+
 ## 2026-12-07 — Weekly Tech-Debt Audit
 
 **Headline:** All-clear pipeline — 6 CVEs published (329 total), KEV fetch fresh (~20h ago), 0 pending, Friday roundup draft on schedule; no new findings; 6 prior items still open.
