@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+        <link rel="dns-prefetch" href="https://static.cloudflareinsights.com">
+    <link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A free patch health check for small businesses: scan Windows, Linux and Mac computers, see what is missing or stale, and get a plain-language report.">
+    <meta name="keywords" content="patch management, patch health check, small business patching, vulnerability remediation, missing patches">
+    <meta name="author" content="FixTheVuln">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Free Patch Health Check - FixTheVuln">
+    <meta property="og:description" content="A free patch health check for small businesses: scan Windows, Linux and Mac computers, see what is missing or stale, and get a plain-language report.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fixthevuln.com/patch-check.html">
+    <meta property="og:image" content="https://fixthevuln.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Patch Health Check - FixTheVuln">
+    <meta name="twitter:description" content="A free patch health check for small businesses: scan Windows, Linux and Mac computers, see what is missing or stale, and get a plain-language report.">
+    <meta name="twitter:image" content="https://fixthevuln.com/og-image.png">
+    <title>Free Patch Health Check - FixTheVuln</title>
+    <link rel="canonical" href="https://fixthevuln.com/patch-check.html">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="style.min.css?v=13">
+<style>
+:root{--ok:#1d7a4d;--ok-bg:#e1f3e9;--warn:#a15c07;--warn-bg:#fbeed3;--bad:#b3261e;--bad-bg:#fbe4e1;--bar:#667eea}
+[data-theme="dark"]{--ok:#5cc790;--ok-bg:#15291f;--warn:#e8b25a;--warn-bg:#2b2210;--bad:#ff8a80;--bad-bg:#2e1816;--bar:#a5b4fc}
+.pc-hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);color:#fff;padding:3.5rem 1.5rem;text-align:center}
+.pc-hero .eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#a5b4fc;margin-bottom:.75rem}
+.pc-hero h2{font-size:2rem;margin:0 0 .75rem;color:#fff}
+.pc-hero p{max-width:640px;margin:0 auto 1.5rem;opacity:.9}
+.pc-btn{display:inline-block;background:#667eea;color:#fff;padding:.75rem 1.4rem;border-radius:8px;font-weight:600;text-decoration:none;margin:.25rem}
+.pc-btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.5)}
+.pc-btn:hover{filter:brightness(1.1)}
+.pc-wrap{max-width:900px;margin:0 auto;padding:2.5rem 0}
+.pc-wrap h2{margin:2rem 0 .75rem}
+.pc-grid{display:grid;gap:1rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pc-card{background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:10px;padding:1.1rem;box-shadow:var(--card-shadow)}
+.pc-card h3{margin:0 0 .4rem;font-size:1.05rem}
+.pc-card p{margin:0;color:var(--text-secondary);font-size:.95rem}
+.pc-steps{list-style:none;counter-reset:s;padding:0;display:grid;gap:.8rem}
+.pc-steps li{counter-increment:s;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:10px;padding:1rem 1rem 1rem 3.6rem;position:relative}
+.pc-steps li::before{content:counter(s);position:absolute;left:1.1rem;top:.9rem;font-size:1.4rem;font-weight:700;color:var(--accent-primary)}
+.pc-steps b{display:block}.pc-steps span{color:var(--text-secondary);font-size:.95rem}
+.pc-offer{background:var(--bg-secondary);border:1px solid var(--border-color);border-left:5px solid var(--accent-primary);border-radius:10px;padding:1.5rem}
+.pc-offer ul{color:var(--text-secondary);padding-left:1.2rem}
+.pc-honest{background:var(--bg-tertiary);border-radius:10px;padding:1rem 1.2rem;margin-top:1rem;font-size:.95rem}
+.pc-note{font-size:.88rem;color:var(--text-muted)}
+.pc-tiles{margin-top:1rem;display:grid;gap:.8rem;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pc-tile{border:1px solid var(--border-color);border-radius:8px;padding:.9rem 1rem;background:var(--bg-secondary)}
+.pc-tile b{display:block;font-size:1.8rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.pc-tile span{font-size:.85rem;color:var(--text-secondary)}
+.pc-tile.ok b{color:var(--ok)}.pc-tile.warn b{color:var(--warn)}.pc-tile.bad b{color:var(--bad)}
+.pc-scroll{overflow-x:auto}
+.pc-table{width:100%;border-collapse:collapse;font-size:.93rem;min-width:560px}
+.pc-table th{color:#fff;text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;padding:.5rem .6rem}
+.pc-table td{padding:.7rem .6rem;border-bottom:1px solid var(--border-color);vertical-align:top}
+.pc-table .n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:.1rem .55rem;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pc-chart{display:flex;align-items:flex-end;gap:12px;height:170px;border-bottom:1px solid var(--border-color)}
+.pc-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.pc-col i{display:block;width:100%;max-width:64px;background:var(--bar);border-radius:4px 4px 0 0}
+.pc-col span{font-size:.85rem;font-weight:600;margin-bottom:3px}
+.pc-xl{display:flex;gap:12px;font-size:.75rem;color:var(--text-muted);padding-top:4px}.pc-xl span{flex:1;text-align:center}
+.pc-find{display:grid;gap:.8rem}
+.pc-find div{border:1px solid var(--border-color);border-radius:8px;padding:.9rem 1rem;background:var(--bg-secondary)}
+.pc-find h3{margin:.4rem 0 .3rem;font-size:1rem}.pc-find p{margin:0;color:var(--text-secondary);font-size:.93rem}
+.pc-tag{display:inline-block;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;background:var(--bg-tertiary);color:var(--accent-primary);padding:.2rem .6rem;border-radius:5px}
+.pc-meta{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;font-size:.9rem;color:var(--text-secondary);margin:.8rem 0 0}
+@media(max-width:760px){.pc-grid{grid-template-columns:minmax(0,1fr)}.pc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pc-hero h2{font-size:1.6rem}}
+</style>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://fixthevuln.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Patch Check" }
+        ]
+    }
+    </script>
+    <link rel="alternate" type="application/rss+xml" title="FixTheVuln Blog" href="blog/feed.xml">
+</head>
+<body>
+<nav class="site-nav">
+    <div class="container">
+        <a href="/" class="site-nav-logo"><img src="/logo/ftv-logo.svg" alt="" width="24" height="24">FixTheVuln</a>
+        <button class="nav-toggle" aria-label="Menu" onclick="this.classList.toggle('active');this.parentElement.querySelector('.site-nav-links').classList.toggle('open')"><span></span><span></span><span></span></button>
+        <div class="site-nav-links">
+            <a href="guides.html">Guides</a>
+            <a href="tools.html">Tools</a>
+            <a href="compliance.html">Compliance</a>
+            <a href="resources.html">Resources</a>
+            <a href="practice-tests.html">Quizzes</a>
+            <a href="career-paths.html">Career Paths</a>
+            <a href="blog/">Blog</a>
+            <a href="/store/store.html" style="background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; padding: .35rem .75rem; border-radius: 6px; font-size: .85rem; font-weight: 600; text-decoration: none;">Store</a>
+        </div>
+    </div>
+</nav>
+<!-- Social Share Bar -->
+<div class="share-bar">
+    <a class="share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=" onclick="this.href+=encodeURIComponent(window.location.href)" target="_blank" rel="noopener" title="Share on LinkedIn">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    </a>
+    <a class="share-twitter" href="https://twitter.com/intent/tweet?url=" onclick="this.href='https://twitter.com/intent/tweet?url='+encodeURIComponent(window.location.href)+'&text='+encodeURIComponent(document.title)" target="_blank" rel="noopener" title="Share on X/Twitter">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a class="share-reddit" href="https://reddit.com/submit?url=" onclick="this.href='https://reddit.com/submit?url='+encodeURIComponent(window.location.href)+'&title='+encodeURIComponent(document.title)" target="_blank" rel="noopener" title="Share on Reddit">
+        <svg viewBox="0 0 24 24"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 0-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+    </a>
+    <a class="share-copy" href="javascript:void(0)" onclick="navigator.clipboard.writeText(window.location.href).then(()=>{this.title='Copied!';setTimeout(()=>this.title='Copy link',2000)})" title="Copy link">
+        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+    </a>
+</div>
+
+    <a href="#main-content" class="skip-link" style="position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;">Skip to main content</a>
+
+    <header role="banner">
+        <div class="container">
+            <a href="index.html" style="text-decoration: none; color: inherit;"><h1>FixTheVuln</h1></a>
+            <p class="tagline">Patch Check</p>
+        </div>
+    </header>
+
+    <nav aria-label="Breadcrumb" style="background: var(--bg-secondary); padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+        <div class="container">
+            <a href="index.html" style="color: var(--accent-primary); text-decoration: none;">Home</a>
+            <span style="margin: 0 0.5rem; color: var(--text-secondary);">/</span>
+            <span style="color: var(--text-secondary);">Patch Check</span>
+        </div>
+    </nav>
+
+    <div class="pc-hero">
+        <div class="eyebrow">FixTheVuln Patch Check</div>
+        <h2>Know which of your computers are behind on patches, and fix it</h2>
+        <p>A free patch health check for small businesses. It scans your Windows, Linux and Mac computers, shows what is missing or stale, and gives you a plain-language report of what to fix first.</p>
+        <a class="pc-btn" href="#free-check">Get the free check</a>
+        <a class="pc-btn ghost" href="patch-check-sample.html">See a sample report</a>
+    </div>
+    <main id="main-content" class="container" role="main">
+    <div class="pc-wrap">
+        <h2>What the check covers</h2>
+        <div class="pc-grid">
+            <div class="pc-card"><h3>Every machine, one view</h3><p>Windows, Linux and macOS together: who is current, who is behind, who has a reboot waiting, who has not checked in.</p></div>
+            <div class="pc-card"><h3>Installs you can trust</h3><p>Each install is checked against the machine's next scan. If the scan disagrees, it is flagged instead of reported as done.</p></div>
+            <div class="pc-card"><h3>A record for audits</h3><p>Every action is logged: what was installed, what failed and why. Exports to CSV for an auditor or insurer.</p></div>
+        </div>
+        <p class="pc-note" style="margin-top:.8rem">The check runs on Patchwork, the patch management console behind this service. Agents connect to the server over mutual TLS and updates are signed.</p>
+
+        <h2>How it works</h2>
+        <ol class="pc-steps">
+            <li><b>You install a small agent on your computers.</b><span>About ten minutes for a handful of machines. It only reads patch status until you allow installs.</span></li>
+            <li><b>Patchwork scans and I review the results.</b><span>Within two working days you get the report: what is missing, what is stale, what failed.</span></li>
+            <li><b>You get a plain-language report.</b><span>Like <a href="patch-check-sample.html">the sample</a>, with a short list of what to fix first. Yours to keep, with no obligation.</span></li>
+        </ol>
+
+        <h2 id="free-check">Free for up to 25 computers</h2>
+        <div class="pc-offer">
+            <ul>
+                <li>A scan of every machine you enroll, and a written report</li>
+                <li>A 30-minute call to walk through it</li>
+                <li>An optional 30-day trial of managed installs afterward</li>
+            </ul>
+            <p>In return I ask for 15 minutes of honest feedback. If it helped, I would like to quote you, only with your written permission.</p>
+            <p><strong>Contact:</strong> <a href="mailto:hello@fixthevuln.com">hello@fixthevuln.com</a>. Tell me how many computers you have and which systems they run.</p>
+            <p class="pc-note">Data handling: the agent reports host names, operating system versions and installed patches. I delete it when the check ends unless you ask me to keep it.</p>
+        </div>
+        <div class="pc-honest"><strong>Straight talk:</strong> This service is new and no customers have reviewed it yet. That is why the check is free and why I want your feedback. The sample report uses my own test machines.</div>
+    </div>
+    </main>
+
+    <footer role="contentinfo">
+        <div class="container">
+            <p>&copy; 2026 FixTheVuln. Educational resources for security professionals.</p>
+            <p><a href="index.html">Home</a> | <a href="about.html">About</a> | <a href="https://fixthevuln.com" target="_blank" rel="noopener">FixTheVuln.com</a> | <a href="/store/store.html">FixTheVuln Store</a></p>
+            <p style="font-size: 0.85rem; color: #999; margin-top: 1rem;">
+                <strong>Affiliate Disclosure:</strong> Some links on this site are affiliate links. We may earn a commission when you purchase through these links at no additional cost to you. We only recommend tools and services we trust.
+            </p>
+        </div>
+    </footer>
+    <!-- Dark Mode Toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+        <span id="theme-icon">&#x1f319;</span>
+    </button>
+
+    <script>
+        // Dark mode toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('FixTheVuln-theme', newTheme);
+
+            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '\u2600\uFE0F' : '\uD83C\uDF19';
+        }
+
+        // Load saved theme
+        (function() {
+            const savedTheme = localStorage.getItem('FixTheVuln-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').textContent = '\u2600\uFE0F';
+            }
+        })();
+    </script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8304415b01684a00adedcbf6975458d7"}'></script><!-- End Cloudflare Web Analytics -->
+  <script src="/js/error-reporter.js?v=1"></script>
+</body>
+</html>
