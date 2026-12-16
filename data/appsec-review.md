@@ -1,48 +1,60 @@
 # AppSec CVE Review
 
-**Date:** 2026-12-12  
+**Date:** 2026-12-16  
 **Reviewer:** Robert Flores, CISSP  
-**CVEs Reviewed:** 1  
-**Pipeline Run:** Automated (FixTheVuln AppSec Reviewer)
+**CVEs Reviewed:** 2  
+**Pipeline Run:** Automated (AppSec CVE Reviewer schedule)
 
 ---
 
 ## Severity Breakdown
 
-| Priority | Count |
-|----------|-------|
-| Critical | 1     |
-| High     | 0     |
-| Medium   | 0     |
-| Low      | 0     |
-| **Total**| **1** |
+| Priority | Count | CVEs |
+|----------|-------|------|
+| Critical | 2 | CVE-2026-142119, CVE-2026-123903 |
+| High | 0 | — |
+| Medium | 0 | — |
+| Low | 0 | — |
 
 ---
 
 ## CVE Summary
 
-| CVE ID | Vendor | Priority | Vulnerability Class |
-|--------|--------|----------|---------------------|
-| CVE-2026-140097 | Vite | Critical | Code Injection / Improper Output Escaping (CWE-116) → Unauthenticated RCE |
+| CVE ID | Vendor | Product | Priority | Vulnerability Class |
+|--------|--------|---------|----------|---------------------|
+| CVE-2026-142119 | ONLYOFFICE | Workspace | Critical | ViewState deserialization / Insufficient data integrity verification (CWE-345, CWE-502) |
+| CVE-2026-123903 | Broadcom | VMware vCenter Server | Critical | Authentication bypass / Improper authentication in vmdir (CWE-287) |
+
+---
+
+## Detailed Analysis
+
+### CVE-2026-142119 — ONLYOFFICE Workspace (CVSS 9.8)
+Insufficient ViewState integrity verification in Linux/Mono deployments allows an unauthenticated remote attacker to tamper with serialized .NET state and achieve RCE with the privileges of the ONLYOFFICE service account. The root CWEs (CWE-345 insufficient verification, CWE-502 deserialization of untrusted data) indicate a classic .NET ViewState MAC bypass pattern. Active exploitation per CISA KEV; patched in ONLYOFFICE Workspace 12.9.
+
+### CVE-2026-123903 — Broadcom VMware vCenter Server (CVSS 9.8)
+Authentication bypass in VMware Directory Service (vmdir) allows an unauthenticated network-adjacent attacker to perform privileged directory operations — including administrator account creation and exfiltration of vCenter SSO credentials. vCenter's role as the central management plane for VMware infrastructure means compromise here is effectively full data-center takeover. CWE-287 (Improper Authentication) is straightforward in impact but severe given the product's trust level.
 
 ---
 
 ## Trend Analysis
 
-This batch adds one critical-severity vulnerability in Vite, the widely-adopted frontend build tool used across the JavaScript ecosystem. The flaw (CWE-116, improper encoding/escaping of output) allows an unauthenticated remote attacker to inject and execute arbitrary code via crafted module identifiers — a pattern consistent with CISA's increased focus on supply-chain and open-source component risk under BOD 26-04. The 9.1 CVSS v4.0 score and 3-day remediation due date (2026-12-14) reflect CISA's assessment that this is under active exploitation. Organizations using Vite-based toolchains (Nuxt, SvelteKit, Astro, Remix, etc.) should treat this as a P0 patch and audit any CI/CD pipelines that expose Vite's dev server or build commands to external input.
+Both CVEs added to CISA KEV on 2026-12-15 share a common pattern: **unauthenticated remote exploitation of infrastructure management platforms** (collaboration/workspace and virtualization management, respectively). The 3-day remediation due date (by 2026-12-18 under BOD 26-04) underscores CISA's assessment that active exploitation is underway. The pairing of a .NET deserialization vector in ONLYOFFICE and an authentication bypass in vCenter highlights two persistent themes in enterprise AppSec: legacy serialization handling in multi-runtime deployments and trust boundaries in directory services. Organizations running either product in internet-exposed or widely accessible configurations should treat these as P0 incidents requiring immediate emergency patching, not standard change-window patching.
 
 ---
 
 ## Blog Post Candidates
 
-1. **"CVE-2026-140097: Why Vite's Output Escaping Flaw Is a Supply-Chain Wake-Up Call"** — Deep-dive into how CWE-116 manifests in build tools and what developers using Vite-based frameworks need to do before the 2026-12-14 deadline.
-2. **"BOD 26-04 and Open-Source Libraries: When CISA KEV Hits Your `node_modules`"** — Policy explainer on how the new directive extends remediation requirements to third-party and open-source components, using this Vite CVE as the case study.
-3. **"Securing Your Frontend Build Pipeline: Vite, Webpack, and the Overlooked Attack Surface"** — Broader piece on build-tool attack surface with the Vite CVE as a timely hook.
+1. **"ViewState MAC Bypass in 2026: Why .NET Deserialization Keeps Biting Enterprise Apps"** — Deep dive into CWE-502/345 in Mono-hosted .NET applications, the history of ViewState exploits, and how to audit your own deployments.
+
+2. **"vCenter as a Crown Jewel: Why Authentication Bypasses on VMware Are Instant Game-Overs"** — Analysis of CVE-2026-123903 in the context of virtualization attack chains, lateral movement from vCenter compromise, and hardening vmdir.
+
+3. **"CISA BOD 26-04 and the 72-Hour Patch Window: What It Means for Enterprise Security Teams"** — Practical guide to operationalizing the new CISA directive, triaging KEV entries by asset exposure, and building a rapid-response patching workflow.
 
 ---
 
 ## Newsletter Snippet
 
-**This week CISA added CVE-2026-140097, a critical (CVSS 9.1) unauthenticated remote code execution flaw in Vite, to the Known Exploited Vulnerabilities catalog with a 3-day patch deadline of December 14, 2026.** The vulnerability stems from improper encoding or escaping of output (CWE-116), enabling attackers to inject arbitrary code through crafted module identifiers. If your team uses Vite — directly or via frameworks like Nuxt, SvelteKit, or Astro — apply vendor mitigations immediately per CISA's BOD 26-04 guidance.
+This week CISA added two critical (CVSS 9.8) vulnerabilities to the Known Exploited Vulnerabilities catalog with an unusually tight 3-day remediation window under BOD 26-04. CVE-2026-142119 affects ONLYOFFICE Workspace on Linux/Mono deployments — attackers can forge ViewState data to run arbitrary commands without authentication, effectively handing over the server. CVE-2026-123903 targets VMware vCenter Server's directory service, allowing full authentication bypass that enables admin account creation and SSO credential theft.
 
-This addition highlights CISA's sharpened focus on open-source and third-party components as first-class attack surface under the updated directive. With build tools deeply embedded in CI/CD pipelines and often granted broad filesystem and network access, a single exploit in Vite can cascade into full environment compromise. Review your exposure, patch now, and check whether your Vite dev server is reachable from untrusted networks.
+If you run either product, patch immediately — these are not theoretical risks. For ONLYOFFICE, upgrade to version 12.9. For vCenter, apply Broadcom's advisory SA-39626. If immediate patching isn't possible, isolate the management interfaces from internet exposure and apply network-layer controls as a temporary measure. As always, check asset inventory against the full CISA KEV list at fixthevuln.com/cve/ to track your exposure across all actively exploited vulnerabilities.
