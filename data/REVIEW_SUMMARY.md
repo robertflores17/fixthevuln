@@ -1,19 +1,21 @@
-# Daily KEV Review — 2026-12-12
+# Daily KEV Review — 2026-12-16
 
-**New CVEs:** 1 | **Critical:** 1 | **High:** 0 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
+**New CVEs:** 2 | **Critical:** 2 | **High:** 0 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
 
 ## Severity Breakdown
 
 | CVE | Vendor | Product | CVSS | Ransomware | Due Date |
 |-----|--------|---------|------|------------|----------|
-| CVE-2026-140097 | Vite | Vite | 9.1 | Unknown | 2026-12-14 |
+| CVE-2026-142119 | ONLYOFFICE | Workspace | 9.8 | Unknown | 2026-12-18 |
+| CVE-2026-123903 | Broadcom | VMware vCenter Server | 9.8 | Unknown | 2026-12-18 |
 
 ## Deadline Alert
-- **Nearest due date:** 2026-12-14 (1 CVE)
+- **Nearest due date:** 2026-12-18 (2 CVEs)
 - **Overdue:** None
 
 ## Vendor Summary
-- Vite: 1 CVE
+- ONLYOFFICE: 1 CVE
+- Broadcom: 1 CVE
 
 ## Quick Review
 1. Open `data/REVIEW.md` for detailed per-CVE analysis with expert links
