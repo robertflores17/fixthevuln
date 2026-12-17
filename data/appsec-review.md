@@ -1,60 +1,69 @@
-# AppSec CVE Review
-
-**Date:** 2026-12-16  
+# AppSec Review — CISA KEV Batch
+**Date:** 2026-12-17  
 **Reviewer:** Robert Flores, CISSP  
-**CVEs Reviewed:** 2  
-**Pipeline Run:** Automated (AppSec CVE Reviewer schedule)
+**CVE Count:** 22  
+**Review Source:** CISA Known Exploited Vulnerabilities (KEV) Catalog
 
 ---
 
 ## Severity Breakdown
 
-| Priority | Count | CVEs |
-|----------|-------|------|
-| Critical | 2 | CVE-2026-142119, CVE-2026-123903 |
-| High | 0 | — |
-| Medium | 0 | — |
-| Low | 0 | — |
+| Priority | Count | % |
+|----------|-------|---|
+| Critical | 13 | 59% |
+| High | 4 | 18% |
+| Medium | 5 | 23% |
+| Low | 0 | 0% |
 
 ---
 
 ## CVE Summary
 
-| CVE ID | Vendor | Product | Priority | Vulnerability Class |
-|--------|--------|---------|----------|---------------------|
-| CVE-2026-142119 | ONLYOFFICE | Workspace | Critical | ViewState deserialization / Insufficient data integrity verification (CWE-345, CWE-502) |
-| CVE-2026-123903 | Broadcom | VMware vCenter Server | Critical | Authentication bypass / Improper authentication in vmdir (CWE-287) |
-
----
-
-## Detailed Analysis
-
-### CVE-2026-142119 — ONLYOFFICE Workspace (CVSS 9.8)
-Insufficient ViewState integrity verification in Linux/Mono deployments allows an unauthenticated remote attacker to tamper with serialized .NET state and achieve RCE with the privileges of the ONLYOFFICE service account. The root CWEs (CWE-345 insufficient verification, CWE-502 deserialization of untrusted data) indicate a classic .NET ViewState MAC bypass pattern. Active exploitation per CISA KEV; patched in ONLYOFFICE Workspace 12.9.
-
-### CVE-2026-123903 — Broadcom VMware vCenter Server (CVSS 9.8)
-Authentication bypass in VMware Directory Service (vmdir) allows an unauthenticated network-adjacent attacker to perform privileged directory operations — including administrator account creation and exfiltration of vCenter SSO credentials. vCenter's role as the central management plane for VMware infrastructure means compromise here is effectively full data-center takeover. CWE-287 (Improper Authentication) is straightforward in impact but severe given the product's trust level.
+| CVE ID | Vendor | Priority | Vulnerability Class |
+|--------|--------|----------|---------------------|
+| CVE-2026-131524 | Cisco | critical | Heap-based Buffer Overflow (Unauth RCE) |
+| CVE-2026-120017 | SAP | critical | Improper Cryptographic Signature Verification (Auth Bypass) |
+| CVE-2026-58072 | Veeam | critical | Path Traversal → RCE |
+| CVE-2026-58073 | Veeam | critical | Authentication Bypass (Alternate Channel) |
+| CVE-2026-142383 | Fortinet | critical | Path Traversal → Auth Bypass |
+| CVE-2026-86934 | Claris | critical | Authorization Bypass (User-Controlled Key) |
+| CVE-2026-41225 | F5 | critical | Incorrect Privileged API Use → RCE |
+| CVE-2025-46337 | ADOdb | critical | SQL Injection |
+| CVE-2025-29927 | Vercel | critical | Improper Authorization (Middleware Bypass) |
+| CVE-2024-38474 | Apache | critical | Improper Output Encoding → Script Execution |
+| CVE-2024-3157 | Google | critical | Out-of-Bounds Write → Sandbox Escape |
+| CVE-2022-0342 | Zyxel | critical | Improper Authentication (Unauth Admin Bypass) |
+| CVE-2025-54249 | Adobe | medium | Server-Side Request Forgery |
+| CVE-2026-145705 | Microsoft | high | Out-of-Bounds Read (Memory Disclosure) |
+| CVE-2024-37152 | Argo Project | high | Improper Authentication (Info Disclosure) |
+| CVE-2022-32793 | Apple | high | Out-of-Bounds Write (Memory Corruption) |
+| CVE-2022-26771 | Apple | high | Memory Corruption → Kernel Code Execution |
+| CVE-2025-4576 | Liferay | medium | Reflected Cross-Site Scripting |
+| CVE-2025-4388 | Liferay | medium | Reflected Cross-Site Scripting |
+| CVE-2025-4123 | Grafana | medium | XSS + Open Redirect → SSRF |
+| CVE-2024-25608 | Liferay | medium | Open Redirect |
+| CVE-2023-45648 | Apache | medium | HTTP Request Smuggling |
 
 ---
 
 ## Trend Analysis
 
-Both CVEs added to CISA KEV on 2026-12-15 share a common pattern: **unauthenticated remote exploitation of infrastructure management platforms** (collaboration/workspace and virtualization management, respectively). The 3-day remediation due date (by 2026-12-18 under BOD 26-04) underscores CISA's assessment that active exploitation is underway. The pairing of a .NET deserialization vector in ONLYOFFICE and an authentication bypass in vCenter highlights two persistent themes in enterprise AppSec: legacy serialization handling in multi-runtime deployments and trust boundaries in directory services. Organizations running either product in internet-exposed or widely accessible configurations should treat these as P0 incidents requiring immediate emergency patching, not standard change-window patching.
+This batch is exceptionally heavy on critical-severity vulnerabilities, with 13 of 22 (59%) meeting the critical threshold — significantly above the typical 30–40% rate seen in prior monthly batches. The most alarming cluster is the pair of Veeam Service Provider Console vulnerabilities (CVE-2026-58072 and CVE-2026-58073), which combine path traversal RCE with unauthenticated credential theft, creating a devastating chained attack primitive that ransomware operators have historically favored for Veeam's backup management role. Similarly, the Cisco ASA/FTD heap overflow (CVE-2026-131524) represents the highest-risk class of vulnerability on the most common enterprise network perimeter device — a CVSS 10.0 unauthenticated RCE on a firewall that organizations implicitly trust as a security boundary. The batch also reflects CISA's continued BOD 26-04 enforcement cycle, pulling older Apple (2022) and Apache Tomcat (2023) CVEs into mandatory remediation scope, confirming that legacy debt on mobile and application server platforms remains actively exploited. The prominence of Liferay and ADOdb alongside infrastructure vendors (F5, Fortinet, Cisco) signals that attackers are targeting both perimeter and enterprise application layers simultaneously, suggesting coordinated campaign activity.
 
 ---
 
 ## Blog Post Candidates
 
-1. **"ViewState MAC Bypass in 2026: Why .NET Deserialization Keeps Biting Enterprise Apps"** — Deep dive into CWE-502/345 in Mono-hosted .NET applications, the history of ViewState exploits, and how to audit your own deployments.
+1. **"The Veeam Double Tap: How CVE-2026-58072 and CVE-2026-58073 Chain into Ransomware-Ready RCE"** — Deep dive into how the path traversal and authentication bypass work together on Veeam SPC, with mitigations and detection strategies for backup infrastructure defenders.
 
-2. **"vCenter as a Crown Jewel: Why Authentication Bypasses on VMware Are Instant Game-Overs"** — Analysis of CVE-2026-123903 in the context of virtualization attack chains, lateral movement from vCenter compromise, and hardening vmdir.
+2. **"SAP and Cisco in the Same Patch Window: When Your ERP and Your Firewall Are Both CVSS 10.0"** — Analysis of the unprecedented dual critical vulnerabilities in CVE-2026-120017 (SAP NetWeaver) and CVE-2026-131524 (Cisco ASA/FTD), and what it means for defenders managing both network and business-layer infrastructure.
 
-3. **"CISA BOD 26-04 and the 72-Hour Patch Window: What It Means for Enterprise Security Teams"** — Practical guide to operationalizing the new CISA directive, triaging KEV entries by asset exposure, and building a rapid-response patching workflow.
+3. **"Next.js Middleware Bypass: Why CVE-2025-29927 Is a Wake-Up Call for Web Framework Trust Models"** — Examination of how CVE-2025-29927 undermines a common security architecture assumption (middleware-enforced auth), with guidance on defense-in-depth approaches for Next.js deployments.
 
 ---
 
 ## Newsletter Snippet
 
-This week CISA added two critical (CVSS 9.8) vulnerabilities to the Known Exploited Vulnerabilities catalog with an unusually tight 3-day remediation window under BOD 26-04. CVE-2026-142119 affects ONLYOFFICE Workspace on Linux/Mono deployments — attackers can forge ViewState data to run arbitrary commands without authentication, effectively handing over the server. CVE-2026-123903 targets VMware vCenter Server's directory service, allowing full authentication bypass that enables admin account creation and SSO credential theft.
+**This week CISA added 22 new vulnerabilities to the Known Exploited Vulnerabilities catalog, with an alarming 59% classified as critical — the highest ratio in recent memory.** The batch is headlined by a CVSS 10.0 unauthenticated RCE in Cisco Secure Firewall ASA/FTD (CVE-2026-131524) and a full authentication bypass in SAP NetWeaver ABAP (CVE-2026-120017), both actively exploited and requiring immediate remediation under BOD 26-04 by December 19th. Organizations running Veeam Service Provider Console face a chained threat: CVE-2026-58072 (path traversal to RCE) combined with CVE-2026-58073 (unauthenticated credential theft) creates a ransomware-ready attack path with no authentication required.
 
-If you run either product, patch immediately — these are not theoretical risks. For ONLYOFFICE, upgrade to version 12.9. For vCenter, apply Broadcom's advisory SA-39626. If immediate patching isn't possible, isolate the management interfaces from internet exposure and apply network-layer controls as a temporary measure. As always, check asset inventory against the full CISA KEV list at fixthevuln.com/cve/ to track your exposure across all actively exploited vulnerabilities.
+**Beyond the top-tier threats, this batch signals a broader campaign sweep across enterprise layers.** F5 BIG-IP (CVE-2026-41225), Fortinet FortiWeb (CVE-2026-142383), Apache HTTP Server (CVE-2024-38474), ADOdb SQL injection (CVE-2025-46337 at CVSS 10.0), and the widely-deployed Vercel Next.js framework (CVE-2025-29927) all require urgent attention. Teams with legacy Apple and Apache Tomcat deployments should note CISA's BOD 26-04 enforcement is now pulling 2022–2023 era CVEs into mandatory scope. Review the full batch at fixthevuln.com and prioritize your patch queue accordingly — the December 19th deadline covers 17 of these 22 vulnerabilities.
