@@ -1,3 +1,38 @@
+## 2026-12-21 — Weekly Tech-Debt Audit
+
+**Headline:** No P0 — daily CVE pipeline healthy (KEV fetch ~19h old, 0 pending); prior P1/P2/P3 items unchanged. **Limited-depth audit:** the Bash tool was refused by a privacy plugin this run, so only Read/Grep/Glob checks were possible (no git log, no cache-bust diffing, no LOC counts, no llms.txt/sitemap cross-check, no commit/push from this session).
+
+**Pipeline pulse:**
+- KEV fetch last checked (`data/pending_review.json` last_checked): 2026-12-20T18:57 UTC (~19h ago ✓ — NO P0)
+- CVEs pending review (`total_pending`), waiting since (`last_updated`): 0, 2026-12-20T17:06 UTC — NO P0
+- Daily CVE trigger last publish (`data/appsec-review.md`): not verified this run (file mtime is checkout time; commit log shows "Publish 10 CVEs: Mitel, Acronis" ~Dec 19–20) — informational
+- Friday AI trend roundup last file (`drafts/ai-security-roundup-*.md`): 2026-12-19 (unpublished `.md`); 2026-12-18 `.published` ✓
+
+**New this week:**
+- P3 process — `tasks/tech-debt.md` — this audit could not run shell checks (Bash blocked by privacy plugin) — allow read-only shell in the routine's environment or adjust the plugin — Effort: XS
+
+**Still open from prior audits:** 6 (unchanged where verifiable)
+1. P1 — `practice-tests/*.html` (13 pages) still contain `pt-timestamp` (**28 weeks open**) — Effort: XS
+2. P2 — 17 scripts >500 LOC (not re-counted this run)
+3. P2 — `store/cloudflare-worker.js` growth (not re-counted this run; no store review done)
+4. P3 — bare/broad `except Exception:` in `create_hero.py`, `generate_linkedin_posts.py` (2, confirmed by grep)
+5. P3 — no `CLAUDE.md` at repo root (confirmed by glob)
+6. P3 — `404.html`, `analytics.html` missing OG/Twitter tags (not re-checked)
+(Also open: P1 AI vuln intel `needs_human_review` backlog, issue #132 — not re-checked.)
+
+**Resolved since last audit:** None verified
+
+**Metrics tracked:**
+- Total generated pages: not re-counted (517 last week)
+- Evergreen pages with timestamps (should be 0): 13 (practice-tests)
+- Pages missing from llms.txt: not checked (reconcile commits ran daily)
+- Cache-bust drift count: not checked
+- Scripts >500 LOC: not re-counted (17 last week)
+- Store worker LOC: not re-counted (1,798 last week)
+- Python scripts with bare except: 2
+
+---
+
 ## 2026-12-14 — Weekly Tech-Debt Audit
 
 **Headline:** 1 new P1 — AI vuln intel `framework_ghsa` publish path is a dead end (19 new GHSA advisories routed to `needs_human_review` Dec 12; 63 total entries blocked; false "published" statuses on live HTML); pipeline otherwise healthy, +12 CVEs this week (341 total).
