@@ -249,10 +249,10 @@
 
             <section id="aivss" class="info-box" style="margin-top: 2rem;">
                 <h2>AIVSS: scoring vulnerabilities in agentic AI systems</h2>
-                <p>The OWASP AI Vulnerability Scoring System (AIVSS) v1.0 was published on December 22, 2026. It rates the severity of vulnerabilities in agentic AI systems, meaning systems that plan, call tools, keep memory, and take multi-step actions. OWASP publishes it at <a href="https://aivss.owasp.org" target="_blank" rel="noopener">aivss.owasp.org</a>.</p>
+                <p>The OWASP AI Vulnerability Scoring System (AIVSS) v1.0 was published on December 22, 2026. It rates the severity of vulnerabilities in agentic AI systems. OWASP publishes it at <a href="https://aivss.owasp.org" target="_blank" rel="noopener">aivss.owasp.org</a>.</p>
                 <h3>How it relates to CVSS</h3>
                 <p>AIVSS sits beside CVSS. The CVSS v4.0 score stays unchanged and is reported next to the AIVSS score, and the AIVSS score is never lower than the CVSS score. Factors CVSS already covers, such as tool blast radius or stolen credentials, stay in CVSS.</p>
-                <p>This calculator scores CVSS v3.1. AIVSS builds on CVSS v4.0, so the result above is not a valid input to AIVSS. Use the OWASP reference calculator for the full AIVSS score.</p>
+                <p>This calculator scores CVSS v3.1. The OWASP AIVSS calculator takes a CVSS v4.0 vector, so the result above is not an AIVSS input. Use the OWASP reference calculator for the full AIVSS score.</p>
                 <h3>What AIVSS adds</h3>
                 <p>An assessor describes one exploit path, computes the CVSS score, then assigns five labels for agentic properties CVSS does not measure:</p>
                 <table>
@@ -267,10 +267,10 @@
                         <tr><td>CP</td><td>Context persistence</td></tr>
                         <tr><td>AP</td><td>Agentic control propagation</td></tr>
                         <tr><td>RH</td><td>Reward hacking</td></tr>
-                        <tr><td>ES</td><td>Extension binding surface</td></tr>
+                        <tr><td>ES</td><td>Extension binding surface (the OWASP calculator calls it exposure surface)</td></tr>
                     </tbody>
                 </table>
-                <p>The labels map to an Effect Class (A2, A1, AX, A0), and two lookup tables turn the CVSS score and labels into the AIVSS score. No arithmetic is applied to the labels. Evidence you do not have is recorded as X, which gives a provisional score range instead of being treated as low risk.</p>
+                <p>LC, CP, AP and RH set the Effect Class (A2, A1, AX, A0). The AIVSS score is read from a lookup table by CVSS score band and Effect Class. ES feeds only a separate, informative uplift value. No arithmetic is applied to the labels. Evidence you do not have is recorded as X, which gives a provisional score range instead of being treated as low risk, and the calculator requires a re-assess-by date when any label is X.</p>
                 <p><a href="https://aivss.owasp.org/calculator/" target="_blank" rel="noopener">OWASP AIVSS reference calculator</a> | <a href="owasp-llm-top10.html">OWASP LLM Top 10</a> | <a href="agentic-skills-top-10.html">Agentic Skills Top 10</a></p>
             </section>
 
