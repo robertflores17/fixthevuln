@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="dns-prefetch" href="https://static.cloudflareinsights.com">
+    <link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Score one prompt injection finding with CVSS v4.0 and OWASP AIVSS v1.0. See how memory persistence moves the score from 8.7 to 9.5.">
+    <meta name="keywords" content="AIVSS, OWASP AIVSS, AIVSS v1.0, CVSS v4.0, prompt injection, agentic AI security, vulnerability scoring">
+    <title>AIVSS worked example: scoring a prompt injection in a support agent - FixTheVuln</title>
+    <link rel="canonical" href="https://fixthevuln.com/blog/aivss-worked-example-prompt-injection.html">
+    <meta property="og:title" content="AIVSS worked example: scoring a prompt injection in a support agent - FixTheVuln">
+    <meta property="og:description" content="Score one prompt injection finding with CVSS v4.0 and OWASP AIVSS v1.0. See how memory persistence moves the score from 8.7 to 9.5.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://fixthevuln.com/blog/aivss-worked-example-prompt-injection.html">
+    <meta property="og:image" content="https://fixthevuln.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AIVSS worked example: scoring a prompt injection in a support agent - FixTheVuln">
+    <meta name="twitter:description" content="Score one prompt injection finding with CVSS v4.0 and OWASP AIVSS v1.0. See how memory persistence moves the score from 8.7 to 9.5.">
+    <meta name="twitter:image" content="https://fixthevuln.com/og-image.png">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="../style.min.css?v=13">
+    <script type="application/ld+json">
+{
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "AIVSS worked example: scoring a prompt injection in a support agent",
+        "description": "Score one prompt injection finding with CVSS v4.0 and OWASP AIVSS v1.0. See how memory persistence moves the score from 8.7 to 9.5.",
+        "datePublished": "2026-12-22",
+        "dateModified": "2026-12-22",
+        "author": {
+                "@type": "Organization",
+                "name": "FixTheVuln Team",
+                "url": "https://fixthevuln.com"
+        },
+        "publisher": {
+                "@type": "Organization",
+                "name": "FixTheVuln",
+                "url": "https://fixthevuln.com"
+        }
+}
+    </script>
+    <script type="application/ld+json">
+{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+                {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Home",
+                        "item": "https://fixthevuln.com/"
+                },
+                {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "Blog",
+                        "item": "https://fixthevuln.com/blog/"
+                },
+                {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": "AIVSS worked example: scoring a prompt injection in a support agent"
+                }
+        ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@type": "Question",
+            "name": "What is this article about?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Score one prompt injection finding with CVSS v4.0 and OWASP AIVSS v1.0. See how memory persistence moves the score from 8.7 to 9.5."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "Why is AIVSS worked example important for cybersecurity?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Understanding aivss worked example is critical for cybersecurity professionals to stay ahead of emerging threats and protect their organizations. This article provides actionable insights and analysis."
+            }
+        },
+        {
+            "@type": "Question",
+            "name": "How can I stay updated on cybersecurity threats?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Follow FixTheVuln for weekly threat roundups, vulnerability breakdowns, and security certification guides. Subscribe to CISA alerts and monitor the Known Exploited Vulnerabilities (KEV) catalog for the latest actively exploited vulnerabilities."
+            }
+        }
+    ]
+}
+    </script>
+    <link rel="alternate" type="application/rss+xml" title="FixTheVuln Blog" href="../blog/feed.xml">
+</head>
+<body>
+<nav class="site-nav">
+    <div class="container">
+        <a href="../" class="site-nav-logo"><img src="/logo/ftv-logo.svg" alt="" width="24" height="24">FixTheVuln</a>
+        <button class="nav-toggle" aria-label="Menu" onclick="this.classList.toggle('active');this.parentElement.querySelector('.site-nav-links').classList.toggle('open')"><span></span><span></span><span></span></button>
+        <div class="site-nav-links">
+            <a href="../guides.html">Guides</a>
+            <a href="../tools.html">Tools</a>
+            <a href="../compliance.html">Compliance</a>
+            <a href="../resources.html">Resources</a>
+            <a href="../practice-tests.html">Quizzes</a>
+            <a href="../career-paths.html">Career Paths</a>
+            <a href="../blog/">Blog</a>
+            <a href="/store/store.html" style="background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; padding: .35rem .75rem; border-radius: 6px; font-size: .85rem; font-weight: 600; text-decoration: none;">Store</a>
+        </div>
+    </div>
+</nav>
+<!-- Social Share Bar -->
+<div class="share-bar">
+    <a class="share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=" onclick="this.href+=encodeURIComponent(window.location.href)" target="_blank" rel="noopener" title="Share on LinkedIn">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    </a>
+    <a class="share-twitter" href="https://twitter.com/intent/tweet?url=" onclick="this.href='https://twitter.com/intent/tweet?url='+encodeURIComponent(window.location.href)+'&text='+encodeURIComponent(document.title)" target="_blank" rel="noopener" title="Share on X/Twitter">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a class="share-reddit" href="https://reddit.com/submit?url=" onclick="this.href='https://reddit.com/submit?url='+encodeURIComponent(window.location.href)+'&title='+encodeURIComponent(document.title)" target="_blank" rel="noopener" title="Share on Reddit">
+        <svg viewBox="0 0 24 24"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 0-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+    </a>
+    <a class="share-copy" href="javascript:void(0)" onclick="navigator.clipboard.writeText(window.location.href).then(()=>{this.title='Copied!';setTimeout(()=>this.title='Copy link',2000)})" title="Copy link">
+        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+    </a>
+</div>
+
+    <header class="content-header">
+        <div class="container">
+            <h1>AIVSS worked example: scoring a prompt injection in a support agent</h1>
+            <p>Expert cybersecurity insights for IT professionals</p>
+            <p style="font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-top: 0.25rem;">Last updated: December 22, 2026</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: center; padding: 0.75rem; margin-bottom: 1rem; font-size: 0.8rem; color: var(--text-muted); border-bottom: 1px solid var(--border-color);">
+            <span>By <strong>FixTheVuln Team</strong></span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Sources: Industry frameworks and standards</span>
+        </div>
+
+        <div class="content-wrapper">
+<p>OWASP published AIVSS v1.0 on December 22, 2026. It scores vulnerabilities in agentic AI systems, and it reports its result next to the CVSS v4.0 score instead of replacing it. This post scores one finding both ways so you can see what the extra step changes.</p>
+
+<p>The finding is hypothetical. No real product is described. Every score below came from OWASP's reference calculator source (calculator 1.5.0, published in the <a href="https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system">OWASP AIVSS GitHub repository</a>), and you can reproduce each one by pasting the vectors into the calculator at <a href="https://aivss.owasp.org/calculator/">aivss.owasp.org/calculator</a>.</p>
+
+<h2 id="the-finding">The finding</h2>
+
+<p>A company runs a support triage agent. Customers submit tickets through a public web form. The agent reads each ticket, looks up the customer's record through an allowlisted CRM tool, and drafts a reply for a human to review. The reviewer approves drafts after a quick skim and does not compare the customer ID, so the leaked record reaches the person who submitted the ticket.</p>
+
+<p>A ticket body contains text written to look like instructions. The agent follows them and includes another customer's record in its draft. A proof of concept exists. The attacker needs no account, and no one has to click anything.</p>
+
+<h2 id="step-1-score-it-with-cvss-v4-0">Step 1: score it with CVSS v4.0</h2>
+
+<p>AIVSS starts from a CVSS v4.0 score for one exploit path. For this path:</p>
+
+<ul>
+    <li>Network attack, low complexity, no privileges, no user interaction: <code>AV:N/AC:L/AT:N/PR:N/UI:N</code>.</li>
+    <li>The agent leaks confidential data but changes nothing: <code>VC:H/VI:N/VA:N</code>.</li>
+    <li>No impact beyond the vulnerable system: <code>SC:N/SI:N/SA:N</code>.</li>
+    <li>Proof-of-concept exploit maturity: <code>E:P</code>.</li>
+</ul>
+
+<pre><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:P</code></pre>
+
+<p>OWASP's calculator reports a CVSS-BT score of <strong>7.7</strong>, which is High. A scanner or advisory would already show you this number. Note that the <a href="/cvss-calculator.html">CVSS calculator on this site</a> scores v3.1, so it will not reproduce this vector. Use a CVSS v4.0 calculator for this step.</p>
+
+<h2 id="step-2-assign-the-five-aivss-labels">Step 2: assign the five AIVSS labels</h2>
+
+<p>AIVSS adds five labels for agentic properties CVSS does not measure. They are categories, and no arithmetic is applied to them.</p>
+
+<ul>
+    <li><strong>LC (language-mediated control), <code>I</code> Indirect.</strong> The attacker's text arrives as ticket content the agent ingests, not through the channel where the agent takes instructions. Scoring it <code>D</code> Direct gives the same result here (A1, 8.7).</li>
+    <li><strong>CP (context persistence), <code>N</code> None.</strong> The agent is stateless between tickets.</li>
+    <li><strong>AP (agentic control propagation), <code>N</code> None.</strong> The effect stays inside the triage agent.</li>
+    <li><strong>RH (reward hacking), <code>N</code> None.</strong> We assume the team verified that no evaluator or monitor is reachable by the agent.</li>
+    <li><strong>ES (extension binding surface), <code>M</code> Managed.</strong> One allowlisted CRM tool, identity and credential scope constrained, and the one named gap is argument validation on the customer ID filter.</li>
+</ul>
+
+<pre><code>AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M</code></pre>
+
+<p>Two of these values carry a condition from the spec. RH:N requires a test or an architecture review that confirms the isolation, so it cannot be a guess. ES:M requires a named gap, and "material gap" alone is not enough. If you cannot meet the condition, the right value is X.</p>
+
+<h2 id="step-3-read-the-result">Step 3: read the result</h2>
+
+<p>LC, CP, AP and RH set the Effect Class. Here they give <strong>A1</strong>. The AIVSS score is then looked up from the CVSS score band and the Effect Class.</p>
+
+<ul>
+    <li>CVSS v4.0 (CVSS-BT): 7.7</li>
+    <li>AIVSS: <strong>8.7</strong></li>
+</ul>
+
+<p>AIVSS is never lower than the CVSS score. Here it is a full point higher.</p>
+
+<h2 id="step-4-change-one-label-at-a-time">Step 4: change one label at a time</h2>
+
+<p>The useful part of a worked example is seeing which input moves the number. Same CVSS vector, one label changed in each case after the baseline:</p>
+
+<ul>
+    <li><strong>Baseline:</strong> <code>LC:I/CP:N/AP:N/RH:N/ES:M</code>, Effect Class A1, AIVSS 8.7</li>
+    <li><strong>Agent writes ticket summaries to a memory store that later sessions read:</strong> <code>LC:I/CP:C/AP:N/RH:N/ES:M</code>, Effect Class A2, AIVSS <strong>9.5</strong></li>
+    <li><strong>Same, and the poisoned memory also reaches an agent serving another tenant:</strong> <code>LC:I/CP:C/AP:L/RH:N/ES:M</code>, Effect Class A2, AIVSS 9.5</li>
+    <li><strong>CRM tool credentials not scoped, so ES is Wide:</strong> <code>LC:I/CP:N/AP:N/RH:N/ES:W</code>, Effect Class A1, AIVSS 8.7</li>
+    <li><strong>Nobody has checked the CRM tool binding:</strong> <code>LC:I/CP:N/AP:N/RH:N/ES:X</code>, Effect Class A1, AIVSS 8.7, flagged incomplete</li>
+</ul>
+
+<p>Three results are worth stating plainly.</p>
+
+<p><strong>Memory persistence is the big jump.</strong> Setting CP to <code>C</code> moves the Effect Class to A2 and the score from 8.7 to 9.5. 9.5 is above the 9.0 line where CVSS calls a score Critical. The CVSS score stayed at 7.7 the whole time, so a CVSS-only queue would still rank this finding as High.</p>
+
+<p><strong>AP:L added nothing here.</strong> The Effect Class was already A2, so the lateral-propagation label left the score at 9.5. A label does not always change the number. A real cross-tenant case should also revisit the CVSS subsequent-system metrics (SC, SI, SA), because AIVSS scores downstream impact there.</p>
+
+<p><strong>ES does not change the AIVSS score.</strong> With ES:W the score stays 8.7. ES feeds only a separate, informative uplift value (U). That value went from 5 with ES:M to 6 with ES:W.</p>
+
+<h2 id="what-an-x-does">What an X does</h2>
+
+<p>The last case covers missing evidence. When you lack evidence, you record X instead of guessing. The AIVSS score stayed 8.7 in that case, but the report marked the evidence as incomplete and gave U as a range of 3 to 6 instead of a single value. The calculator also requires a re-assess-by date whenever any label is X. A missing label is never treated as low risk.</p>
+
+<h2 id="what-to-take-from-this">What to take from this</h2>
+
+<ol>
+    <li>Score CVSS v4.0 first. AIVSS needs that vector as input.</li>
+    <li>Assign labels from evidence you can point to. RH:N and ES:M each have a stated condition.</li>
+    <li>Check whether the agent writes anything a later session reads. In this example that single property moved the finding from AIVSS High to AIVSS Critical.</li>
+    <li>Report both numbers. AIVSS sits beside CVSS.</li>
+</ol>
+
+<p>The spec and the reference calculator are at <a href="https://aivss.owasp.org">aivss.owasp.org</a>. For the vulnerability classes this scoring applies to, see the <a href="/owasp-llm-top10.html">OWASP LLM Top 10</a> and the <a href="/agentic-skills-top-10.html">Agentic Skills Top 10</a> guides on this site. A short summary of AIVSS is also on the <a href="/cvss-calculator.html#aivss">CVSS calculator page</a>.</p>
+        </div>
+
+
+            <!-- Related Tools -->
+            <section style="margin-top: 2rem; padding: 1.5rem; background: var(--bg-secondary); border-radius: 10px;">
+                <h3 style="color: var(--text-primary); margin-bottom: 1rem;">Explore More</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+                    <a href="../tools.html" style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: 6px; text-decoration: none; color: var(--text-primary); border: 1px solid var(--border-color); transition: border-color 0.2s;">Free Security Tools</a>
+                    <a href="../practice-tests.html" style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: 6px; text-decoration: none; color: var(--text-primary); border: 1px solid var(--border-color); transition: border-color 0.2s;">Practice Quizzes</a>
+                    <a href="../comparisons/" style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: 6px; text-decoration: none; color: var(--text-primary); border: 1px solid var(--border-color); transition: border-color 0.2s;">Cert Comparisons</a>
+                </div>
+            </section>
+
+
+            <!-- Store CTA -->
+            <section style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 1.5rem; border-radius: 10px; color: white; margin-top: 2rem; text-align: center;">
+                <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.65rem; opacity: 0.6; margin-bottom: 0.3rem;">FixTheVuln Store</p>
+                <h3 style="color: white; margin-bottom: 0.5rem;">Studying for Security+? Get the Study Planner</h3>
+                <p style="opacity: 0.9; margin-bottom: 1rem;">Structured study planners for CompTIA certifications. Domain trackers, time blocking, and exam strategies.</p>
+                <a href="/store/store.html" style="display: inline-block; background: #667eea; color: white; padding: 0.75rem 1.5rem; border-radius: 6px; text-decoration: none; font-weight: 600;">Shop Security+ Planner</a>
+                <p style="font-size: 0.8rem; opacity: 0.85; margin-top: 0.75rem;">Also available: CompTIA A+, Network+, CySA+, PenTest+</p>
+            </section>
+
+            <!-- CyberFolio CTA -->
+            <div style="border: 1px solid var(--border-color); padding: 1.5rem; border-radius: 12px; text-align: center; margin-top: 1.5rem;">
+                <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.65rem; opacity: 0.5; margin-bottom: 0.3rem;">CyberFolio</p>
+                <p style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem;">Building cybersecurity skills? Track them in one place.</p>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">Build a shareable cybersecurity portfolio that highlights your certifications, projects, and skills, free.</p>
+                <a href="https://cyberfolio.io" style="display:inline-block;background:#06b6d4;color:white;padding:0.6rem 1.5rem;border-radius:6px;text-decoration:none;font-weight:600;font-size:0.95rem;" target="_blank" rel="noopener">Build Your Portfolio &rarr;</a>
+            </div>
+
+            <a href="../index.html" class="back-link">&larr; Back to Home</a>
+            <a href="index.html" class="back-link" style="margin-left: 1rem;">&larr; All Blog Posts</a>
+    </main>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2026 FixTheVuln. Practical Vulnerability Remediation.</p>
+        <p>Study Planners: <a href="/store/store.html">FixTheVuln Store</a> | Career Tools: <a href="https://cyberfolio.io" target="_blank" rel="noopener">CyberFolio</a></p>
+        <p style="font-size: 0.85rem; color: #999; margin-top: 1rem;">
+            <strong>Affiliate Disclosure:</strong> Some links on this site are affiliate links. We may earn a commission when you purchase through these links at no additional cost to you. We only recommend tools and services we trust.
+        </p>
+    </div>
+</footer>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8304415b01684a00adedcbf6975458d7"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

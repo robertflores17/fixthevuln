@@ -1,0 +1,88 @@
+---
+title: "AIVSS worked example: scoring a prompt injection in a support agent"
+description: "Score one prompt injection finding with CVSS v4.0 and OWASP AIVSS v1.0. See how memory persistence moves the score from 8.7 to 9.5."
+slug: aivss-worked-example-prompt-injection
+date: 2026-12-22
+keywords: AIVSS, OWASP AIVSS, AIVSS v1.0, CVSS v4.0, prompt injection, agentic AI security, vulnerability scoring
+---
+
+OWASP published AIVSS v1.0 on December 22, 2026. It scores vulnerabilities in agentic AI systems, and it reports its result next to the CVSS v4.0 score instead of replacing it. This post scores one finding both ways so you can see what the extra step changes.
+
+The finding is hypothetical. No real product is described. Every score below came from OWASP's reference calculator source (calculator 1.5.0, published in the [OWASP AIVSS GitHub repository](https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system)), and you can reproduce each one by pasting the vectors into the calculator at [aivss.owasp.org/calculator](https://aivss.owasp.org/calculator/).
+
+## The finding
+
+A company runs a support triage agent. Customers submit tickets through a public web form. The agent reads each ticket, looks up the customer's record through an allowlisted CRM tool, and drafts a reply for a human to review. The reviewer approves drafts after a quick skim and does not compare the customer ID, so the leaked record reaches the person who submitted the ticket.
+
+A ticket body contains text written to look like instructions. The agent follows them and includes another customer's record in its draft. A proof of concept exists. The attacker needs no account, and no one has to click anything.
+
+## Step 1: score it with CVSS v4.0
+
+AIVSS starts from a CVSS v4.0 score for one exploit path. For this path:
+
+- Network attack, low complexity, no privileges, no user interaction: `AV:N/AC:L/AT:N/PR:N/UI:N`.
+- The agent leaks confidential data but changes nothing: `VC:H/VI:N/VA:N`.
+- No impact beyond the vulnerable system: `SC:N/SI:N/SA:N`.
+- Proof-of-concept exploit maturity: `E:P`.
+
+```
+CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:P
+```
+
+OWASP's calculator reports a CVSS-BT score of **7.7**, which is High. A scanner or advisory would already show you this number. Note that the [CVSS calculator on this site](/cvss-calculator.html) scores v3.1, so it will not reproduce this vector. Use a CVSS v4.0 calculator for this step.
+
+## Step 2: assign the five AIVSS labels
+
+AIVSS adds five labels for agentic properties CVSS does not measure. They are categories, and no arithmetic is applied to them.
+
+- **LC (language-mediated control), `I` Indirect.** The attacker's text arrives as ticket content the agent ingests, not through the channel where the agent takes instructions. Scoring it `D` Direct gives the same result here (A1, 8.7).
+- **CP (context persistence), `N` None.** The agent is stateless between tickets.
+- **AP (agentic control propagation), `N` None.** The effect stays inside the triage agent.
+- **RH (reward hacking), `N` None.** We assume the team verified that no evaluator or monitor is reachable by the agent.
+- **ES (extension binding surface), `M` Managed.** One allowlisted CRM tool, identity and credential scope constrained, and the one named gap is argument validation on the customer ID filter.
+
+```
+AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M
+```
+
+Two of these values carry a condition from the spec. RH:N requires a test or an architecture review that confirms the isolation, so it cannot be a guess. ES:M requires a named gap, and "material gap" alone is not enough. If you cannot meet the condition, the right value is X.
+
+## Step 3: read the result
+
+LC, CP, AP and RH set the Effect Class. Here they give **A1**. The AIVSS score is then looked up from the CVSS score band and the Effect Class.
+
+- CVSS v4.0 (CVSS-BT): 7.7
+- AIVSS: **8.7**
+
+AIVSS is never lower than the CVSS score. Here it is a full point higher.
+
+## Step 4: change one label at a time
+
+The useful part of a worked example is seeing which input moves the number. Same CVSS vector, one label changed in each case after the baseline:
+
+- **Baseline:** `LC:I/CP:N/AP:N/RH:N/ES:M`, Effect Class A1, AIVSS 8.7
+- **Agent writes ticket summaries to a memory store that later sessions read:** `LC:I/CP:C/AP:N/RH:N/ES:M`, Effect Class A2, AIVSS **9.5**
+- **Same, and the poisoned memory also reaches an agent serving another tenant:** `LC:I/CP:C/AP:L/RH:N/ES:M`, Effect Class A2, AIVSS 9.5
+- **CRM tool credentials not scoped, so ES is Wide:** `LC:I/CP:N/AP:N/RH:N/ES:W`, Effect Class A1, AIVSS 8.7
+- **Nobody has checked the CRM tool binding:** `LC:I/CP:N/AP:N/RH:N/ES:X`, Effect Class A1, AIVSS 8.7, flagged incomplete
+
+Three results are worth stating plainly.
+
+**Memory persistence is the big jump.** Setting CP to `C` moves the Effect Class to A2 and the score from 8.7 to 9.5. 9.5 is above the 9.0 line where CVSS calls a score Critical. The CVSS score stayed at 7.7 the whole time, so a CVSS-only queue would still rank this finding as High.
+
+**AP:L added nothing here.** The Effect Class was already A2, so the lateral-propagation label left the score at 9.5. A label does not always change the number. A real cross-tenant case should also revisit the CVSS subsequent-system metrics (SC, SI, SA), because AIVSS scores downstream impact there.
+
+**ES does not change the AIVSS score.** With ES:W the score stays 8.7. ES feeds only a separate, informative uplift value (U). That value went from 5 with ES:M to 6 with ES:W.
+
+## What an X does
+
+The last case covers missing evidence. When you lack evidence, you record X instead of guessing. The AIVSS score stayed 8.7 in that case, but the report marked the evidence as incomplete and gave U as a range of 3 to 6 instead of a single value. The calculator also requires a re-assess-by date whenever any label is X. A missing label is never treated as low risk.
+
+## What to take from this
+
+1. Score CVSS v4.0 first. AIVSS needs that vector as input.
+2. Assign labels from evidence you can point to. RH:N and ES:M each have a stated condition.
+3. Check whether the agent writes anything a later session reads. In this example that single property moved the finding from AIVSS High to AIVSS Critical.
+4. Report both numbers. AIVSS sits beside CVSS.
+
+The spec and the reference calculator are at [aivss.owasp.org](https://aivss.owasp.org). For the vulnerability classes this scoring applies to, see the [OWASP LLM Top 10](/owasp-llm-top10.html) and the [Agentic Skills Top 10](/agentic-skills-top-10.html) guides on this site. A short summary of AIVSS is also on the [CVSS calculator page](/cvss-calculator.html#aivss).
