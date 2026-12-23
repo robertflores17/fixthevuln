@@ -1,21 +1,23 @@
-# Daily KEV Review — 2026-12-22
+# Daily KEV Review — 2026-12-23
 
-**New CVEs:** 2 | **Critical:** 1 | **High:** 1 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
+**New CVEs:** 4 | **Critical:** 2 | **High:** 2 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
 
 ## Severity Breakdown
 
 | CVE | Vendor | Product | CVSS | Ransomware | Due Date |
 |-----|--------|---------|------|------------|----------|
-| CVE-2026-138442 | ServiceNow | ServiceNow AI Platform | 10.0 | Unknown | 2026-12-25 |
-| CVE-2026-145459 | Apple | iOS and iPadOS | 7.0 | Unknown | 2026-12-25 |
+| CVE-2026-125615 | Six Apart | Movable Type | 9.8 | Unknown | 2026-12-26 |
+| CVE-2026-156441 | Quantum | CatDV | 9.1 | Unknown | 2026-12-26 |
+| CVE-2026-156442 | Quantum | CatDV | 7.7 | Unknown | 2026-12-26 |
+| CVE-2026-144980 | Six Apart | Movable Type | 7.5 | Unknown | 2026-12-26 |
 
 ## Deadline Alert
-- **Nearest due date:** 2026-12-25 (2 CVEs)
+- **Nearest due date:** 2026-12-26 (4 CVEs)
 - **Overdue:** None
 
 ## Vendor Summary
-- ServiceNow: 1 CVE
-- Apple: 1 CVE
+- Quantum: 2 CVEs
+- Six Apart: 2 CVEs
 
 ## Quick Review
 1. Open `data/REVIEW.md` for detailed per-CVE analysis with expert links
