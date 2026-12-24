@@ -1,27 +1,29 @@
-# AppSec Review — 2026-12-23
+# AppSec Review — 2026-12-24
 
 **Reviewer:** FixTheVuln AppSec Reviewer (for Robert Flores, CISSP)
-**CVEs reviewed:** 2
+**CVEs reviewed:** 4 (all approved)
 
 | Priority | Count |
 |---|---|
-| Critical | 1 |
+| Critical | 2 |
 | High | 1 |
-| Medium | 0 |
+| Medium | 1 |
 | Low | 0 |
 
-- CVE-2026-138442 — ServiceNow — critical — unsafe reflection / sandbox escape, unauthenticated RCE (CVSS 10.0)
-- CVE-2026-145459 — Apple — high — SQL injection in MobileBackup leading to code execution (CVSS 7.0)
+- CVE-2026-156441 — Quantum — critical — Missing authentication (unauth admin account creation)
+- CVE-2026-125615 — Six Apart — critical — Unauthenticated OS command injection (RCE) in mt-wizard.cgi
+- CVE-2026-144980 — Six Apart — high — Observable discrepancy / information disclosure in Data API
+- CVE-2026-156442 — Quantum — medium — SQL injection (requires high privileges)
 
 ## Trend analysis
-Both entries were added 2026-12-22 with a three-day remediation due date under CISA's BOD 26-04, which signals a tighter timeline and forensic triage expectations. The ServiceNow flaw continues the pattern of unauthenticated attacks on enterprise workflow platforms, where a single exposed instance gives broad access to internal data and integrations. The Apple flaw shows that parsing untrusted databases in backup and restore paths remains a viable route to code execution on mobile devices.
+Both vendors contributed two entries each, and in each pair the flaws chain together. Quantum CatDV's unauthenticated admin creation gives an attacker the privileged access the SQL injection needs. Movable Type's unauthenticated RCE sits next to a Data API information leak. Media-asset and CMS platforms are being targeted as internet-exposed, often under-patched, high-privilege systems. The 3-day due dates under BOD 26-04 show how urgent CISA considers these.
 
 ## Blog post candidates
-1. ServiceNow AI Platform unsafe reflection: why script sandboxes fail and how to triage an instance
-2. BOD 26-04 explained: faster KEV deadlines and forensic triage requirements
-3. SQL injection beyond the web: SQLite parsing bugs in mobile backup
+1. Chained flaws in Quantum CatDV: from unauthenticated admin creation to SQL injection.
+2. Movable Type mt-wizard.cgi RCE: why installer scripts should never stay exposed.
+3. Triage under BOD 26-04: handling 3-day KEV deadlines.
 
 ## Newsletter snippet
-CISA added two actively exploited vulnerabilities this week. The ServiceNow AI Platform bug (CVE-2026-138442, CVSS 10.0) lets an unauthenticated attacker escape the script sandbox and run code on an instance. Patch per the vendor KB right away and review instance logs for signs of compromise.
+CISA added four actively exploited vulnerabilities to the KEV catalog on Dec 23, affecting Quantum CatDV Server and Six Apart Movable Type. The most serious are an unauthenticated admin-account creation flaw in CatDV and an unauthenticated OS command injection in Movable Type's mt-wizard.cgi. Both give remote attackers full control of the application.
 
-Apple also shipped a fix for CVE-2026-145459, a SQL injection in MobileBackup that can lead to code execution when a crafted SQLite database is processed. Update iOS and iPadOS devices, prioritizing managed fleets. Both items fall under BOD 26-04 with a December 25 due date.
+Patch now: federal deadlines are Dec 26. Update CatDV and Movable Type to the vendor-fixed releases, remove or block installer endpoints such as mt-wizard.cgi, restrict management interfaces from the internet, and review the systems for unexpected admin accounts or new files.
