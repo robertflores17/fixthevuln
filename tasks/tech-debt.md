@@ -1,3 +1,39 @@
+## 2026-12-28 — Weekly Tech-Debt Audit
+
+**Headline:** No P0 — daily CVE pipeline healthy (KEV fetch ~19h old, 0 pending); no JS/CSS modified in the last 7 days (no cache-bust drift possible); the long-open practice-tests timestamp P1 is still unfixed.
+
+**Pipeline pulse:**
+- KEV fetch last checked (`data/pending_review.json` last_checked): 2026-12-27T19:16 UTC (~19h ago ✓ — NO P0)
+- CVEs pending review (`total_pending`), waiting since (`last_updated`): 0, 2026-12-24T17:06 UTC — NO P0
+- Daily CVE trigger last publish (`data/appsec-review.md`): 2026-12-24 (informational; quiet KEV weeks leave it unchanged)
+- Friday AI trend roundup last file (`drafts/ai-security-roundup-*.md`): 2026-12-25 (`.published` ✓)
+
+**New this week:**
+- P3 SEO/llms — `llms-full.txt` — `knowledge-gaps.html` and `vuln-classifier.html` are on disk but absent from `llms-full.txt` (404/analytics intentionally excluded) — check category lists in `scripts/generate_llms_txt.py` — Effort: XS
+- P3 process — audit environment — a privacy plugin refused one large compound Bash command this run (smaller commands worked); store PRICING vs `store/store.js` cross-check and OG/Twitter re-check were not done — split audit commands into small calls — Effort: XS
+
+**Still open from prior audits:** 6
+1. P1 — `practice-tests/*.html` (13 pages) still contain `pt-timestamp` (**29 weeks open**) — Effort: XS
+2. P2 — 17 scripts >500 LOC — Effort: M
+3. P2 — `store/cloudflare-worker.js` at 1,798 LOC (unchanged) — Effort: M
+4. P3 — broad `except Exception:` in 2 scripts (`create_hero.py`, `generate_linkedin_posts.py`) — Effort: XS
+5. P3 — no `CLAUDE.md` at repo root — Effort: XS
+6. P3 — `404.html`, `analytics.html` missing OG/Twitter tags (not re-checked)
+(Also open: P1 AI vuln intel `needs_human_review` backlog, issue #132 — not re-checked.)
+
+**Resolved since last audit:** None (Dec 22–23 commits corrected CompTIA prices/exam codes and AIVSS wording — content fixes, not audit items).
+
+**Metrics tracked:**
+- Total generated pages (cve-*, cert-*, comparisons/*): 45 (1 cve-*, 1 cert-*, 43 comparisons/) — counting method differs from earlier weeks
+- Evergreen pages with timestamps (should be 0): 13 (practice-tests)
+- Pages missing from llms.txt: 2 (vs `llms-full.txt`)
+- Cache-bust drift count: 0 (no CSS/JS changed in 7 days)
+- Scripts >500 LOC: 17
+- Store worker LOC: 1,798
+- Python scripts with bare except: 0 bare `except:`; 2 broad `except Exception`
+
+---
+
 ## 2026-12-21 — Weekly Tech-Debt Audit
 
 **Headline:** No P0 — daily CVE pipeline healthy (KEV fetch ~19h old, 0 pending); prior P1/P2/P3 items unchanged. **Limited-depth audit:** the Bash tool was refused by a privacy plugin this run, so only Read/Grep/Glob checks were possible (no git log, no cache-bust diffing, no LOC counts, no llms.txt/sitemap cross-check, no commit/push from this session).
