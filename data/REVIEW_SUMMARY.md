@@ -1,23 +1,23 @@
-# Daily KEV Review — 2026-12-23
+# Daily KEV Review — 2026-12-28
 
-**New CVEs:** 4 | **Critical:** 2 | **High:** 2 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
+**New CVEs:** 3 | **Critical:** 2 | **High:** 1 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
 
 ## Severity Breakdown
 
 | CVE | Vendor | Product | CVSS | Ransomware | Due Date |
 |-----|--------|---------|------|------------|----------|
-| CVE-2026-125615 | Six Apart | Movable Type | 9.8 | Unknown | 2026-12-26 |
-| CVE-2026-156441 | Quantum | CatDV | 9.1 | Unknown | 2026-12-26 |
-| CVE-2026-156442 | Quantum | CatDV | 7.7 | Unknown | 2026-12-26 |
-| CVE-2026-144980 | Six Apart | Movable Type | 7.5 | Unknown | 2026-12-26 |
+| CVE-2026-152654 | SonicWall | SMA1000 Appliances | 9.8 | Unknown | 2026-12-31 |
+| CVE-2026-139968 | Six Apart | Movable Type | 9.8 | Unknown | 2026-12-31 |
+| CVE-2026-155261 | Rocket Software | Rocket Terminal Emulator | 7.2 | Unknown | 2026-12-31 |
 
 ## Deadline Alert
-- **Nearest due date:** 2026-12-26 (4 CVEs)
+- **Nearest due date:** 2026-12-31 (3 CVEs)
 - **Overdue:** None
 
 ## Vendor Summary
-- Quantum: 2 CVEs
-- Six Apart: 2 CVEs
+- SonicWall: 1 CVE
+- Six Apart: 1 CVE
+- Rocket Software: 1 CVE
 
 ## Quick Review
 1. Open `data/REVIEW.md` for detailed per-CVE analysis with expert links
