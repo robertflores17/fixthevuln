@@ -1,29 +1,28 @@
-# AppSec Review — 2026-12-24
+# AppSec Review — 2026-12-29
 
 **Reviewer:** FixTheVuln AppSec Reviewer (for Robert Flores, CISSP)
-**CVEs reviewed:** 4 (all approved)
+**CVEs reviewed:** 3 (all approved)
 
 | Priority | Count |
 |---|---|
 | Critical | 2 |
 | High | 1 |
-| Medium | 1 |
+| Medium | 0 |
 | Low | 0 |
 
-- CVE-2026-156441 — Quantum — critical — Missing authentication (unauth admin account creation)
-- CVE-2026-125615 — Six Apart — critical — Unauthenticated OS command injection (RCE) in mt-wizard.cgi
-- CVE-2026-144980 — Six Apart — high — Observable discrepancy / information disclosure in Data API
-- CVE-2026-156442 — Quantum — medium — SQL injection (requires high privileges)
+- CVE-2026-152654 — SonicWall — critical — Authentication bypass (alternate path) in SMA1000 management REST API; possible OS takeover via SSH
+- CVE-2026-139968 — Six Apart — critical — Code injection (unauthenticated remote Perl code execution) in Movable Type
+- CVE-2026-155261 — Rocket Software — high — Missing authentication; WebSocket TCP proxy/SSRF-style pivot in RTE Web
 
 ## Trend analysis
-Both vendors contributed two entries each, and in each pair the flaws chain together. Quantum CatDV's unauthenticated admin creation gives an attacker the privileged access the SQL injection needs. Movable Type's unauthenticated RCE sits next to a Data API information leak. Media-asset and CMS platforms are being targeted as internet-exposed, often under-patched, high-privilege systems. The 3-day due dates under BOD 26-04 show how urgent CISA considers these.
+Edge and management-plane exposure dominates this batch: an auth bypass on a SonicWall remote-access appliance, unauthenticated code execution in a widely deployed CMS, and a missing-auth proxy in a web terminal emulator. All three are remotely reachable without credentials, and CISA's three-day due dates reflect active exploitation. Network appliances and legacy-adjacent web apps continue to be favored initial-access targets, so restricting management interfaces and fast patching remain the main controls.
 
 ## Blog post candidates
-1. Chained flaws in Quantum CatDV: from unauthenticated admin creation to SQL injection.
-2. Movable Type mt-wizard.cgi RCE: why installer scripts should never stay exposed.
-3. Triage under BOD 26-04: handling 3-day KEV deadlines.
+1. Locking down appliance management interfaces: lessons from the SonicWall SMA1000 auth bypass
+2. Why unauthenticated code injection in CMS platforms (Movable Type) keeps recurring
+3. Missing authentication as a pivot: abusing web terminal emulators as TCP proxies
 
 ## Newsletter snippet
-CISA added four actively exploited vulnerabilities to the KEV catalog on Dec 23, affecting Quantum CatDV Server and Six Apart Movable Type. The most serious are an unauthenticated admin-account creation flaw in CatDV and an unauthenticated OS command injection in Movable Type's mt-wizard.cgi. Both give remote attackers full control of the application.
+CISA added three actively exploited vulnerabilities this week. The most urgent are a SonicWall SMA1000 management-console authentication bypass, which can expose appliance configuration and even OS-level access, and an unauthenticated Perl code injection in Six Apart Movable Type. Both are rated critical; patch and restrict management access immediately.
 
-Patch now: federal deadlines are Dec 26. Update CatDV and Movable Type to the vendor-fixed releases, remove or block installer endpoints such as mt-wizard.cgi, restrict management interfaces from the internet, and review the systems for unexpected admin accounts or new files.
+A third entry, Rocket Terminal Emulator Web Edition, lacks authentication on a WebSocket function that lets attackers proxy TCP connections into internal networks. Treat it as a high-priority pivot risk: apply vendor fixes, and keep these services off the internet and segmented from sensitive hosts.
