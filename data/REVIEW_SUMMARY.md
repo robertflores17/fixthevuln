@@ -1,23 +1,25 @@
-# Daily KEV Review — 2026-12-28
+# Daily KEV Review — 2026-12-29
 
-**New CVEs:** 3 | **Critical:** 2 | **High:** 1 | **Medium:** 0 | **Low:** 0 | **Ransomware-linked:** 0
+**New CVEs:** 4 | **Critical:** 2 | **High:** 1 | **Medium:** 0 | **Low:** 1 | **Ransomware-linked:** 0
 
 ## Severity Breakdown
 
 | CVE | Vendor | Product | CVSS | Ransomware | Due Date |
 |-----|--------|---------|------|------------|----------|
-| CVE-2026-152654 | SonicWall | SMA1000 Appliances | 9.8 | Unknown | 2026-12-31 |
-| CVE-2026-139968 | Six Apart | Movable Type | 9.8 | Unknown | 2026-12-31 |
-| CVE-2026-155261 | Rocket Software | Rocket Terminal Emulator | 7.2 | Unknown | 2026-12-31 |
+| CVE-2026-161211 | Validator | Nu.Validator | 9.8 | Unknown | 2027-01-01 |
+| CVE-2020-15175 | GLPI Project / Teclib | GLPI | 9.1 | Unknown | 2027-01-01 |
+| CVE-2026-52728 | pluginsGLPI | GenericObject | 7.2 | Unknown | 2027-01-01 |
+| CVE-2026-149358 | CAREL | boss Supervisors | N/A | Unknown | 2027-01-01 |
 
 ## Deadline Alert
-- **Nearest due date:** 2026-12-31 (3 CVEs)
+- **Nearest due date:** 2027-01-01 (4 CVEs)
 - **Overdue:** None
 
 ## Vendor Summary
-- SonicWall: 1 CVE
-- Six Apart: 1 CVE
-- Rocket Software: 1 CVE
+- Validator: 1 CVE
+- pluginsGLPI: 1 CVE
+- GLPI Project / Teclib: 1 CVE
+- CAREL: 1 CVE
 
 ## Quick Review
 1. Open `data/REVIEW.md` for detailed per-CVE analysis with expert links
