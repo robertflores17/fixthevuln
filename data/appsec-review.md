@@ -1,30 +1,34 @@
-# AppSec Review — 2026-12-30
+# AppSec Review — 2026-12-31
 
 **Reviewer:** FixTheVuln AppSec Reviewer (for Robert Flores, CISSP)
-**CVEs reviewed:** 4 (all approved; CISA KEV = confirmed exploited)
+**CVEs reviewed and approved:** 8 (all added to CISA KEV 2026-12-30)
 
 | Priority | Count |
 |---|---|
-| Critical | 1 |
-| High | 3 |
-| Medium | 0 |
+| Critical | 4 |
+| High | 2 |
+| Medium | 2 |
 | Low | 0 |
 
 ## CVEs
-- CVE-2026-161211 — Validator (Nu.Validator) — critical — Unauthenticated RCE via malicious schema (code generation control, CVSS 9.8)
-- CVE-2026-52728 — pluginsGLPI GenericObject — high — Authenticated PHP code injection into locale files; chained with an authorization flaw for unauth RCE (CVSS 7.2)
-- CVE-2020-15175 — GLPI Project / Teclib — high — Unauthenticated .htaccess removal exposing files/sessions (CVSS 9.1; legacy CVE, likely re-added because it is being chained with the GLPI plugin flaw)
-- CVE-2026-149358 — CAREL — high — Weak/predictable default credentials on boss supervisors (OT/HVAC/refrigeration)
+- CVE-2026-107101 — Trellix — critical — Auth bypass (Host header spoofing), unauthenticated
+- CVE-2026-107105 — Trellix — critical — Auth bypass via alternate path; arbitrary file upload
+- CVE-2026-13403 — Trellix — critical — SSRF leading to command execution, unauthenticated
+- CVE-2026-94182 — PaperCut — critical — Weak authentication (Release Station XML-RPC token disclosure), unauthenticated
+- CVE-2026-149566 — Broadcom — high — OS command injection in vCenter sendmail workflow (admin required)
+- CVE-2026-160619 — PaperCut — high — Insecure deserialization leading to code execution
+- CVE-2026-160616 — PaperCut — medium — Broken access control (authenticated low-priv modifies security settings)
+- CVE-2026-160618 — PaperCut — medium — Path control / arbitrary file write (privileged)
 
 ## Trend analysis
-Two of four entries target the GLPI ITSM ecosystem, including a 2020 core flaw resurfacing alongside a new plugin RCE, which indicates attackers chaining old and new weaknesses against unpatched, internet-exposed GLPI instances. The remaining entries show continued exploitation of code-generation/injection flaws in web-facing tooling (Nu.Validator) and weak default credentials in building-management/OT supervisors (CAREL). The common thread is exposed management interfaces and slow patching; the 2027-01-01 due date is very short.
+This batch is dominated by exploit chains against two security and management products. The three Trellix HX Console flaws (auth bypass, file upload, SSRF to command execution) are explicitly chainable into unauthenticated remote code execution on a security appliance. PaperCut contributed four flaws that can combine into the same pattern: an unauthenticated token grab, then file write, then deserialization. Management-plane software is again the favoured target, because compromising it gives attackers trusted, privileged positions. The short KEV due dates (2027-01-02) reflect the severity.
 
 ## Blog post candidates
-1. Chained GLPI exploitation: how a 2020 file-exposure bug and a 2026 plugin flaw combine to unauthenticated RCE.
-2. Why legacy CVEs get added to KEV: patch-lag and exploit chaining.
-3. Default credentials in OT/HVAC supervisors: hardening and isolating building-management interfaces.
+1. Chained to compromise: how the Trellix HX Console trio becomes unauthenticated RCE
+2. PaperCut's December 2026 bulletin: weak auth to deserialization RCE, and how to hunt for it
+3. Securing management planes: patching and isolating vCenter, EDR consoles and print servers
 
 ## Newsletter snippet
-This week CISA added four actively exploited vulnerabilities to KEV. The headline is the GLPI ecosystem: a 2020 core flaw (CVE-2020-15175) that exposes files and sessions, and a new GenericObject plugin code-injection bug (CVE-2026-52728) that has been chained for unauthenticated RCE. If you run GLPI, update the core and plugins, and keep it off the public internet.
+CISA added eight vulnerabilities to KEV on December 30, led by a chain of three Trellix HX Console bugs (CVE-2026-107101, CVE-2026-107105, CVE-2026-13403). Together they let an unauthenticated attacker bypass authentication, upload files into the security-content directory and execute commands. Patch immediately and restrict console access to management networks.
 
-Also added: an unauthenticated RCE in Nu.Validator checker services (CVE-2026-161211, upgrade to 26.12.22) and weak built-in credentials on CAREL boss supervisors (CVE-2026-149358). Isolate OT management interfaces, rotate credentials and restrict access. Federal due date is 2027-01-01.
+PaperCut NG/MF has four entries, including an unauthenticated weak-authentication flaw (CVE-2026-94182) and a deserialization bug (CVE-2026-160619), alongside a vCenter command injection (CVE-2026-149566). Federal deadlines start January 2, so apply vendor fixes, restrict exposure of these services, and review logs for unexpected file writes or new tokens.
