@@ -1,34 +1,26 @@
-# AppSec Review — 2026-12-31
+# AppSec Review — 2027-01-01
 
 **Reviewer:** FixTheVuln AppSec Reviewer (for Robert Flores, CISSP)
-**CVEs reviewed and approved:** 8 (all added to CISA KEV 2026-12-30)
+**CVEs reviewed:** 1
 
 | Priority | Count |
 |---|---|
-| Critical | 4 |
-| High | 2 |
-| Medium | 2 |
+| Critical | 1 |
+| High | 0 |
+| Medium | 0 |
 | Low | 0 |
 
-## CVEs
-- CVE-2026-107101 — Trellix — critical — Auth bypass (Host header spoofing), unauthenticated
-- CVE-2026-107105 — Trellix — critical — Auth bypass via alternate path; arbitrary file upload
-- CVE-2026-13403 — Trellix — critical — SSRF leading to command execution, unauthenticated
-- CVE-2026-94182 — PaperCut — critical — Weak authentication (Release Station XML-RPC token disclosure), unauthenticated
-- CVE-2026-149566 — Broadcom — high — OS command injection in vCenter sendmail workflow (admin required)
-- CVE-2026-160619 — PaperCut — high — Insecure deserialization leading to code execution
-- CVE-2026-160616 — PaperCut — medium — Broken access control (authenticated low-priv modifies security settings)
-- CVE-2026-160618 — PaperCut — medium — Path control / arbitrary file write (privileged)
+- CVE-2026-160777 | Halo Service Solutions (HaloPSA) | critical | Authentication bypass (CWE-288) leading to unauthenticated SQL execution. CVSS 9.8; added 2026-12-31, due 2027-01-03 under BOD 26-04 with forensic triage requirements.
 
 ## Trend analysis
-This batch is dominated by exploit chains against two security and management products. The three Trellix HX Console flaws (auth bypass, file upload, SSRF to command execution) are explicitly chainable into unauthenticated remote code execution on a security appliance. PaperCut contributed four flaws that can combine into the same pattern: an unauthenticated token grab, then file write, then deserialization. Management-plane software is again the favoured target, because compromising it gives attackers trusted, privileged positions. The short KEV due dates (2027-01-02) reflect the severity.
+The sole addition is an unauthenticated auth bypass in an ITSM/PSA platform. Such tools hold privileged customer data and admin credentials, making them attractive pivots. The attacker chain (create admin API app, reset admin passwords, delete tickets) enables takeover and evidence destruction. CISA's short deadline and forensic-triage requirement under BOD 26-04 signal active exploitation and a presumption of compromise.
 
 ## Blog post candidates
-1. Chained to compromise: how the Trellix HX Console trio becomes unauthenticated RCE
-2. PaperCut's December 2026 bulletin: weak auth to deserialization RCE, and how to hunt for it
-3. Securing management planes: patching and isolating vCenter, EDR consoles and print servers
+1. Why PSA/ITSM platforms are high-value targets: the HaloPSA /api/Tickets bypass
+2. Forensic triage under CISA BOD 26-04: what to check after an auth-bypass KEV
+3. CWE-288 alternate-path auth bypass: how to find it in your own APIs
 
 ## Newsletter snippet
-CISA added eight vulnerabilities to KEV on December 30, led by a chain of three Trellix HX Console bugs (CVE-2026-107101, CVE-2026-107105, CVE-2026-13403). Together they let an unauthenticated attacker bypass authentication, upload files into the security-content directory and execute commands. Patch immediately and restrict console access to management networks.
+CISA added a critical HaloPSA authentication bypass (CVE-2026-160777, CVSS 9.8) to the KEV catalog. An unauthenticated attacker can reach trusted ticket-import functionality via /api/Tickets and run SQL as the application's database login, creating admin API apps, resetting administrator passwords and deleting tickets.
 
-PaperCut NG/MF has four entries, including an unauthenticated weak-authentication flaw (CVE-2026-94182) and a deserialization bug (CVE-2026-160619), alongside a vCenter command injection (CVE-2026-149566). Federal deadlines start January 2, so apply vendor fixes, restrict exposure of these services, and review logs for unexpected file writes or new tokens.
+If you run HaloPSA, apply the vendor's mitigations now, review for rogue admin API applications and unexpected password resets, and follow the vendor's exploit-check guidance. Treat the system as potentially compromised until forensic triage is complete; the federal due date is January 3, 2027.
